@@ -51,7 +51,6 @@
     .lang-toggle { border: var(--line); background: var(--paper); padding: 10px 14px; font-weight: 800; font-size: .72rem; letter-spacing: .08em; box-shadow: var(--shadow-sm); transition: transform .15s linear, box-shadow .15s linear; }
     .lang-toggle:hover, .lang-toggle:focus-visible { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--carbon); outline: none; }
     .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(230px, .65fr); gap: clamp(28px, 6vw, 72px); align-items: end; padding: clamp(48px, 8vw, 92px) 0 58px; position: relative; }
-    .hero:after { content: ''; position: absolute; right: 4%; top: 20%; width: 82px; height: 82px; background: var(--yellow); border: var(--line); transform: rotate(14deg); z-index: -1; }
     .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; margin-bottom: 20px; }
     .eyebrow:before { content: ''; display: block; width: 12px; height: 12px; background: var(--teal); border: 2px solid var(--carbon); }
     h1 { max-width: 760px; margin: 0; font-size: clamp(3.25rem, 8vw, 7.2rem); line-height: .88; letter-spacing: -.09em; font-weight: 900; }
@@ -104,12 +103,25 @@
     .field-card p { margin: 0; font-size: 1rem; font-weight: 700; }
     .field-cta { border: var(--line); background: var(--carbon); color: var(--paper); padding: 16px 20px; font-weight: 900; letter-spacing: .08em; box-shadow: var(--shadow-sm); transition: transform .15s linear, box-shadow .15s linear; }
     .field-card:hover .field-cta, .field-card:focus-visible .field-cta { transform: translateX(7px); }
-    footer { display: flex; justify-content: space-between; gap: 18px; padding-top: 42px; font-size: .68rem; color: #5f5b54; }
+    footer { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-top: 34px; font-size: .68rem; color: #5f5b54; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    .footer-link { border-bottom: 1px solid currentColor; padding-bottom: 2px; transition: color .15s linear; }
+    .footer-link:hover, .footer-link:focus-visible { color: var(--carbon); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(26,26,26,.62); opacity: 0; pointer-events: none; transition: opacity .15s linear; }
+    .modal-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    .modal { width: min(100%, 560px); max-height: min(680px, calc(100vh - 36px)); overflow: auto; border: var(--line); background: var(--paper); box-shadow: 8px 8px 0 var(--carbon); padding: 26px; transform: translateY(10px); transition: transform .15s linear; }
+    .modal-backdrop.is-open .modal { transform: translateY(0); }
+    .modal-header { display: flex; align-items: start; justify-content: space-between; gap: 18px; border-bottom: 2px solid var(--carbon); padding-bottom: 16px; }
+    .modal h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.04em; }
+    .modal-close { width: 38px; height: 38px; border: 2px solid var(--carbon); background: var(--yellow); font-size: 1.2rem; font-weight: 800; }
+    .modal-close:hover, .modal-close:focus-visible { background: var(--teal); }
+    .modal-content { color: #4f4c47; font-size: .85rem; line-height: 1.65; }
+    .modal-content p { margin: 18px 0 0; }
     :focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
     @media (max-width: 800px) {
       .hero { grid-template-columns: 1fr; gap: 26px; padding: 52px 0 42px; }
-      .hero:after { right: 7%; top: 10%; width: 58px; height: 58px; }
       .hero-lead { max-width: 560px; }
+      .hero > .mono { justify-self: start; text-align: left !important; }
       .about, .links { grid-column: span 12; }
       .architecture-grid { grid-template-columns: 1fr; }
       .studio, .field-card { grid-template-columns: 1fr; }
@@ -123,7 +135,6 @@
       .wordmark { font-size: 1.15rem; }
       .eyebrow { max-width: 230px; line-height: 1.45; }
       h1 { max-width: 330px; font-size: clamp(3rem, 16vw, 5rem); }
-      .hero:after { width: 42px; height: 42px; right: 5%; top: 13%; }
       .hero-lead { font-size: .98rem; padding-left: 14px; border-left-width: 5px; }
       .panel { box-shadow: 4px 4px 0 var(--carbon); }
       .content-grid { gap: 16px; padding-top: 34px; }
@@ -203,14 +214,24 @@
       </div>
     </main>
 
-    <footer class="mono"><span data-i18n="footer">© 2026 Yağız Berk Önay &amp; Hermes Software. All rights reserved.</span><span>HERMES SOFTWARE® / SYSTEMS WITH A POINT OF VIEW</span></footer>
+    <footer class="mono">
+      <span data-i18n="footer">© 2026 Yağız Berk Önay &amp; Hermes Software. All rights reserved.</span>
+      <span class="footer-links"><button class="footer-link" type="button" data-modal="privacy" data-i18n="privacyLink">Privacy Policy</button><button class="footer-link" type="button" data-modal="terms" data-i18n="termsLink">Terms of Use</button></span>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="legalModal" role="presentation" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="modal-header"><h2 id="modalTitle">Privacy Policy</h2><button class="modal-close" type="button" aria-label="Close dialog">×</button></div>
+      <div class="modal-content" id="modalContent"></div>
+    </section>
   </div>
 
   <script>
     let currentLang = 'en';
     const translations = {
-      en: { role: 'Senior Software Engineer & Founder', heroDesc: 'Architecting scalable systems, enterprise platforms, and modern web ecosystems.', whatsapp: 'WhatsApp', email: 'Email', aboutTitle: 'Vision & Approach', aboutText1: 'I approach software engineering not merely as writing code, but as building resilient, scalable architectures that solve complex business problems.', aboutText2: 'My focus is on designing systems that anticipate bottlenecks, strictly adhere to clean code principles, and prioritize the end-user experience. I believe that while frameworks and tools constantly evolve, solid engineering fundamentals, system design, and architectural integrity remain permanent.', linksTitle: 'Connect', portfolio: 'Portfolio', archTitle: 'Architecture & Ecosystem', archClient: 'Client & Interface', archClientDesc: 'Modern web architectures, responsive UIs, design systems, and high-performance cross-platform desktop ecosystems.', archCore: 'Core & Backend', archCoreDesc: 'Type-safe business logic, scalable API design, asynchronous processing, and high-performance runtime environments.', archInfra: 'Infrastructure & Data', archInfraDesc: 'Reliable data modeling, caching strategies, containerization, and automated cloud deployments.', studioTitle: 'Venture & Studio', hermesDesc: 'A focused software studio developing enterprise solutions, automation systems, and custom digital products, currently providing robust infrastructure to 2,000+ active customers.', contact: 'Contact', servicesTitle: 'Services & Pricing', footer: '© 2026 Yağız Berk Önay & Hermes Software. All rights reserved.' },
-      tr: { role: 'Kıdemli Yazılım Mühendisi & Kurucu', heroDesc: 'Ölçeklenebilir sistemler, kurumsal platformlar ve modern web ekosistemleri inşa ediyorum.', whatsapp: 'WhatsApp', email: 'E-posta', aboutTitle: 'Vizyon & Yaklaşım', aboutText1: 'Yazılım geliştirme sürecine sadece kod yazmak olarak değil, karmaşık iş problemlerini çözen, dayanıklı ve ölçeklenebilir mimariler inşa etmek olarak yaklaşıyorum.', aboutText2: 'Performans darboğazlarını öngören, temiz kod prensiplerinden taviz vermeyen ve son kullanıcı deneyimini merkeze alan sistemler kurguluyorum. Çatılar ve araçlar sürekli değişse de, sağlam mühendislik temellerinin, sistem tasarımının ve mimari bütünlüğün kalıcı olduğuna inanıyorum.', linksTitle: 'Bağlantılar', portfolio: 'Portföy', archTitle: 'Mimari & Ekosistem', archClient: 'İstemci & Arayüz', archClientDesc: 'Modern web mimarileri, duyarlı arayüzler, tasarım sistemleri ve yüksek performanslı çapraz platform masaüstü ekosistemleri.', archCore: 'Çekirdek & Backend', archCoreDesc: 'Tip güvenli iş mantığı, ölçeklenebilir API tasarımı, asenkron işlemler ve yüksek performanslı çalışma zamanı ortamları.', archInfra: 'Altyapı & Veri', archInfraDesc: 'Güvenilir veri modelleme, önbellekleme stratejileri, konteynerleştirme ve otomatik bulut dağıtımları.', studioTitle: 'Girişim & Stüdyo', hermesDesc: 'Kurumsal yazılım çözümleri, otomasyon sistemleri ve özel dijital ürünler geliştiren, güncel olarak 2000’den fazla aktif müşteriye altyapı ve hizmet sunan odaklı bir yazılım stüdyosu.', contact: 'İletişim', servicesTitle: 'Hizmetler & Paketler', footer: '© 2026 Yağız Berk Önay & Hermes Software. Tüm hakları saklıdır.' }
+      en: { role: 'Senior Software Engineer & Founder', heroDesc: 'Architecting scalable systems, enterprise platforms, and modern web ecosystems.', whatsapp: 'WhatsApp', email: 'Email', aboutTitle: 'Vision & Approach', aboutText1: 'I approach software engineering not merely as writing code, but as building resilient, scalable architectures that solve complex business problems.', aboutText2: 'My focus is on designing systems that anticipate bottlenecks, strictly adhere to clean code principles, and prioritize the end-user experience. I believe that while frameworks and tools constantly evolve, solid engineering fundamentals, system design, and architectural integrity remain permanent.', linksTitle: 'Connect', portfolio: 'Portfolio', archTitle: 'Architecture & Ecosystem', archClient: 'Client & Interface', archClientDesc: 'Modern web architectures, responsive UIs, design systems, and high-performance cross-platform desktop ecosystems.', archCore: 'Core & Backend', archCoreDesc: 'Type-safe business logic, scalable API design, asynchronous processing, and high-performance runtime environments.', archInfra: 'Infrastructure & Data', archInfraDesc: 'Reliable data modeling, caching strategies, containerization, and automated cloud deployments.', studioTitle: 'Venture & Studio', hermesDesc: 'A focused software studio developing enterprise solutions, automation systems, and custom digital products, currently providing robust infrastructure to 2,000+ active customers.', contact: 'Contact', servicesTitle: 'Services & Pricing', footer: '© 2026 Yağız Berk Önay & Hermes Software. All rights reserved.', privacyLink: 'Privacy Policy', termsLink: 'Terms of Use' },
+      tr: { role: 'Kıdemli Yazılım Mühendisi & Kurucu', heroDesc: 'Ölçeklenebilir sistemler, kurumsal platformlar ve modern web ekosistemleri inşa ediyorum.', whatsapp: 'WhatsApp', email: 'E-posta', aboutTitle: 'Vizyon & Yaklaşım', aboutText1: 'Yazılım geliştirme sürecine sadece kod yazmak olarak değil, karmaşık iş problemlerini çözen, dayanıklı ve ölçeklenebilir mimariler inşa etmek olarak yaklaşıyorum.', aboutText2: 'Performans darboğazlarını öngören, temiz kod prensiplerinden taviz vermeyen ve son kullanıcı deneyimini merkeze alan sistemler kurguluyorum. Çatılar ve araçlar sürekli değişse de, sağlam mühendislik temellerinin, sistem tasarımının ve mimari bütünlüğün kalıcı olduğuna inanıyorum.', linksTitle: 'Bağlantılar', portfolio: 'Portföy', archTitle: 'Mimari & Ekosistem', archClient: 'İstemci & Arayüz', archClientDesc: 'Modern web mimarileri, duyarlı arayüzler, tasarım sistemleri ve yüksek performanslı çapraz platform masaüstü ekosistemleri.', archCore: 'Çekirdek & Backend', archCoreDesc: 'Tip güvenli iş mantığı, ölçeklenebilir API tasarımı, asenkron işlemler ve yüksek performanslı çalışma zamanı ortamları.', archInfra: 'Altyapı & Veri', archInfraDesc: 'Güvenilir veri modelleme, önbellekleme stratejileri, konteynerleştirme ve otomatik bulut dağıtımları.', studioTitle: 'Girişim & Stüdyo', hermesDesc: 'Kurumsal yazılım çözümleri, otomasyon sistemleri ve özel dijital ürünler geliştiren, güncel olarak 2000’den fazla aktif müşteriye altyapı ve hizmet sunan odaklı bir yazılım stüdyosu.', contact: 'İletişim', servicesTitle: 'Hizmetler & Paketler', footer: '© 2026 Yağız Berk Önay & Hermes Software. Tüm hakları saklıdır.', privacyLink: 'Gizlilik Politikası', termsLink: 'Kullanım Şartları' }
     };
     function updateContent() {
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -221,6 +242,36 @@
       document.getElementById('langLabel').textContent = currentLang === 'en' ? 'TR' : 'EN';
     }
     function toggleLanguage() { currentLang = currentLang === 'en' ? 'tr' : 'en'; updateContent(); }
+    const legalContent = {
+      privacy: {
+        en: ['Privacy Policy', '<p>This portal does not intentionally collect personal information. External links, such as WhatsApp, email, social networks, and Hermes products, are governed by the privacy policies of their respective services.</p><p>No cookies, advertising trackers, or analytics scripts are installed on this page.</p>'],
+        tr: ['Gizlilik Politikası', '<p>Bu portal bilerek kişisel veri toplamaz. WhatsApp, e-posta, sosyal ağlar ve Hermes ürünleri gibi harici bağlantılar, ilgili servislerin kendi gizlilik politikalarına tabidir.</p><p>Bu sayfada çerez, reklam takip sistemi veya analiz scripti kullanılmamaktadır.</p>']
+      },
+      terms: {
+        en: ['Terms of Use', '<p>This portal is provided for informational and navigation purposes. Content may be updated as the Hermes Software ecosystem evolves.</p><p>By following an external link, you acknowledge that the destination is operated under its own terms and policies.</p>'],
+        tr: ['Kullanım Şartları', '<p>Bu portal bilgilendirme ve yönlendirme amacıyla sunulmaktadır. Hermes Software ekosistemi geliştikçe içerikler güncellenebilir.</p><p>Harici bir bağlantıyı takip ederek ilgili hedef servisin kendi şart ve politikalarının geçerli olduğunu kabul etmiş olursunuz.</p>']
+      }
+    };
+    const modal = document.getElementById('legalModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalContent = document.getElementById('modalContent');
+    const modalPanel = modal.querySelector('.modal');
+    function openModal(type) {
+      const content = legalContent[type][currentLang];
+      modalTitle.textContent = content[0];
+      modalContent.innerHTML = content[1];
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      modalPanel.focus();
+    }
+    function closeModal() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    document.querySelectorAll('[data-modal]').forEach(button => button.addEventListener('click', () => openModal(button.dataset.modal)));
+    modal.querySelector('.modal-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
     updateContent();
   </script>
 </body>
