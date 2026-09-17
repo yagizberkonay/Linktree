@@ -104,6 +104,13 @@
     .field-card p { margin: 0; font-size: 1rem; font-weight: 700; }
     .field-cta { border: var(--line); background: var(--carbon); color: var(--paper); padding: 16px 20px; font-weight: 900; letter-spacing: .08em; box-shadow: var(--shadow-sm); transition: transform .15s linear, box-shadow .15s linear; }
     .field-card:hover .field-cta, .field-card:focus-visible .field-cta { transform: translateX(7px); }
+    .care-card { grid-column: span 12; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px; align-items: start; background: var(--paper); border: var(--line); padding: clamp(26px, 4vw, 46px); box-shadow: 6px 6px 0 var(--carbon); order: 5; }
+    .care-card .section-label { color: var(--coral); }
+    .care-card h2 { margin: 0; font-size: clamp(2.8rem, 6vw, 6rem); line-height: .84; letter-spacing: -.09em; }
+    .care-card .care-intro { margin: 18px 0 0; font-size: 1rem; line-height: 1.5; font-weight: 700; }
+    .care-copy { display: grid; gap: 12px; color: #4f4c47; font-size: .83rem; line-height: 1.6; }
+    .care-copy p { margin: 0; }
+    .care-copy strong { color: var(--carbon); }
     footer { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-top: 34px; font-size: .68rem; color: #5f5b54; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
     .footer-link { border-bottom: 1px solid currentColor; padding-bottom: 2px; transition: color .15s linear; }
@@ -125,7 +132,7 @@
       .hero > .mono { justify-self: start; text-align: left !important; }
       .about, .links { grid-column: span 12; }
       .architecture-grid { grid-template-columns: 1fr; }
-      .studio, .field-card { grid-template-columns: 1fr; }
+      .studio, .field-card, .care-card { grid-template-columns: 1fr; }
       .studio-actions { justify-content: flex-start; }
       .field-card:before { top: 20px; right: -24px; font-size: 8rem; }
     }
@@ -147,6 +154,8 @@
       .field-card { box-shadow: 4px 4px 0 var(--carbon); padding: 26px 22px; }
       .field-card h2 { font-size: 3.4rem; }
       .field-cta { width: 100%; text-align: center; }
+      .care-card { padding: 26px 22px; box-shadow: 4px 4px 0 var(--carbon); }
+      .care-card h2 { font-size: 3.4rem; }
       footer { flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -212,6 +221,20 @@
         <a href="https://field.hermessoftware.space" target="_blank" rel="noopener noreferrer" class="field-card" aria-label="Open Hermes Field">
           <div><div class="field-kicker">THE HERMES ECOSYSTEM / 04</div><h2>HERMES FIELD</h2><p>Operations, in the field.</p></div><div class="field-cta mono">OPEN FIELD <span aria-hidden="true">→</span></div>
         </a>
+
+        <section class="care-card" aria-labelledby="care-heading">
+          <div>
+            <div class="section-label mono"><i class="ph ph-first-aid-kit" aria-hidden="true"></i><span>THE HERMES ECOSYSTEM / 05</span></div>
+            <h2 id="care-heading">HERMES<br>CARE</h2>
+            <p class="care-intro">Sistemlerin yalnızca çalışır değil; güvenli, güncel, performanslı ve sürdürülebilir kalması için sürekli bakım ve geliştirme.</p>
+          </div>
+          <div class="care-copy">
+            <p>Hermes Care, işletmelerin mevcut yazılım, web sitesi, mobil uygulama ve dijital altyapılarının sürekli bakım, destek ve geliştirme hizmetidir.</p>
+            <p>Sistem Hermes tarafından geliştirilmiş olmak zorunda değildir. Mevcut sistemler analiz edilir; teknik sorunların çözülmesi, bug/hata giderme, güvenlik ve performans iyileştirmeleri, sunucu ve altyapı yönetimi, güncelleme, entegrasyon, küçük geliştirmeler ve teknik danışmanlık sağlanabilir.</p>
+            <p><strong>Amaç, işletmelerin yazılımlarını yalnızca çalışır durumda tutmak değil; güvenli, güncel, performanslı ve sürdürülebilir hale getirmektir.</strong></p>
+            <p>Büyük ölçekli yeni özellikler, yeniden yazımlar veya kapsamlı projeler Hermes Care kapsamında ayrıca planlanıp fiyatlandırılır.</p>
+          </div>
+        </section>
       </div>
     </main>
 
