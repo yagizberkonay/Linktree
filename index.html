@@ -112,14 +112,17 @@
     .care-copy p { margin: 0; }
     .care-copy strong { color: var(--carbon); }
     .ecosystem-card { grid-column: span 12; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 28px; align-items: start; border: var(--line); padding: clamp(26px, 4vw, 46px); box-shadow: 6px 6px 0 var(--carbon); }
+    .ecosystem-card > * { min-width: 0; }
     .ecosystem-card.construction { background: var(--yellow); }
     .ecosystem-card.legal { background: var(--teal); }
     .ecosystem-card .section-label { margin-bottom: 18px; }
     .ecosystem-card h2 { margin: 0; font-size: clamp(2.6rem, 6vw, 6rem); line-height: .84; letter-spacing: -.09em; }
+    .construction h2 { font-size: clamp(2.3rem, 5.2vw, 5.2rem); overflow-wrap: anywhere; }
     .ecosystem-card .product-lead { margin: 18px 0 0; max-width: 420px; font-size: 1rem; line-height: 1.5; font-weight: 700; }
     .product-copy { display: grid; gap: 14px; font-size: .84rem; line-height: 1.6; }
     .product-copy p { margin: 0; }
     .product-copy strong { font-weight: 800; }
+    .product-copy .button { max-width: 100%; white-space: normal; text-align: center; }
     .product-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 22px; }
     .product-meta span { border: 1px solid var(--carbon); padding: 6px 8px; font: 500 .62rem 'DM Mono', monospace; background: rgba(255,255,255,.38); }
     .product-cta { margin-top: 20px; }
@@ -181,6 +184,7 @@
       .care-card h2 { font-size: 3.4rem; }
       .ecosystem-card { padding: 26px 22px; box-shadow: 4px 4px 0 var(--carbon); }
       .ecosystem-card h2 { font-size: 3.4rem; }
+      .construction h2 { font-size: clamp(2.45rem, 13vw, 3.4rem); }
       .companies { padding: 22px; }
       footer { flex-direction: column; }
     }
