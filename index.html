@@ -511,16 +511,23 @@
     const pettingCat = document.getElementById('pettingCat');
     const catStage = document.getElementById('catStage');
     const pettingCatSource = 'assets/maxwell-cat.gif';
+    let pettingTimeout;
     function resetCat() {
+      clearTimeout(pettingTimeout);
       spinningCat.hidden = false;
       pettingCat.hidden = true;
       pettingCat.src = pettingCatSource;
     }
     function showPettingCat() {
+      clearTimeout(pettingTimeout);
       spinningCat.hidden = true;
       pettingCat.hidden = false;
       pettingCat.removeAttribute('src');
       requestAnimationFrame(() => { pettingCat.src = pettingCatSource; });
+      pettingTimeout = setTimeout(() => {
+        pettingCat.hidden = true;
+        spinningCat.hidden = false;
+      }, 1000);
     }
     function openSurprise() {
       resetCat();
