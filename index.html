@@ -213,6 +213,17 @@
     .care-copy strong { color: var(--carbon); }
     .ecosystem-card { grid-column: span 12; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 28px; align-items: start; border: var(--line); padding: clamp(26px, 4vw, 46px); box-shadow: 6px 6px 0 var(--carbon); }
     .ecosystem-card > * { min-width: 0; }
+    @media (min-width: 801px) {
+      .care-card, .ecosystem-card { grid-column: span 4; grid-template-columns: 1fr; gap: 20px; padding: 24px; box-shadow: 5px 5px 0 var(--carbon); }
+      .care-card { order: 0; }
+      .care-card h2, .ecosystem-card h2 { font-size: clamp(2.6rem, 3.8vw, 4.2rem); }
+      .care-card .care-intro, .ecosystem-card .product-lead { font-size: .86rem; line-height: 1.45; }
+      .care-copy, .product-copy { gap: 10px; font-size: .74rem; line-height: 1.5; }
+      .ecosystem-card .product-lead { margin-top: 14px; }
+      .product-meta { margin-top: 16px; }
+      .product-meta span { padding: 5px 6px; font-size: .54rem; }
+      .product-cta { margin-top: 12px; width: 100%; }
+    }
     .ecosystem-card.construction { background: var(--yellow); }
     .ecosystem-card.legal { background: var(--teal); }
     .ecosystem-card .section-label { margin-bottom: 18px; }
@@ -303,7 +314,7 @@
       .about, .links { grid-column: span 12; }
       .architecture-grid { grid-template-columns: 1fr; }
       .studio, .field-card, .care-card { grid-template-columns: 1fr; }
-      .ecosystem-card { grid-template-columns: 1fr; }
+      .care-card, .ecosystem-card { grid-column: span 12; grid-template-columns: 1fr; }
       .engagement, .faq { grid-column: span 12; }
       .company-list { grid-template-columns: 1fr; }
       .companies-overview { align-items: start; flex-direction: column; }
