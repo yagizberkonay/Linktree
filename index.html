@@ -374,7 +374,7 @@
       .link-left { gap: 9px; font-size: .78rem; }
       .phone { margin-top: 18px; padding-top: 14px; }
       .availability { margin-top: 14px; padding-top: 12px; }
-      .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .hero-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
       .hero-actions .button { width: 100%; min-height: 44px; padding: 10px 8px; font-size: .64rem; box-shadow: 3px 3px 0 var(--carbon); }
       .bock-form { grid-template-columns: 1fr; }
       .bock-submit { min-height: 44px; }
@@ -447,7 +447,7 @@
     }
     @media (max-width: 380px) {
       .engagement-grid { grid-template-columns: 1fr; }
-      .hero-actions { grid-template-columns: 1fr; }
+      .hero-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
       .top-meta { gap: 4px; }
       .nav-jump { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
@@ -731,7 +731,8 @@
       const question = bockInput.value.trim();
       if (!question || bockSubmit.disabled) return;
       bockSubmit.disabled = true;
-      bockResponse.textContent = currentLang === 'tr' ? 'The Bock düşünüyor. Muhtemelen yanlış bir şey.' : 'The Bock is thinking. This is probably a mistake.';
+      bockResponse.textContent = '';
+      bockResponse.setAttribute('aria-busy', 'true');
       try {
         const response = await fetch('/api/the-bock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language: currentLang }) });
         const data = await response.json();
@@ -740,7 +741,7 @@
         trackEvent('bock_question');
       } catch (error) {
         bockResponse.textContent = currentLang === 'tr' ? 'The Bock şu an uykuda. Hermes merkezindeki küçük kablo takılınca saçmalamaya başlayacak.' : 'The Bock is sleeping. Someone at Hermes HQ needs to reconnect the tiny cable.';
-      } finally { bockSubmit.disabled = false; }
+      } finally { bockResponse.removeAttribute('aria-busy'); bockSubmit.disabled = false; }
     });
     const serviceButtons = [...document.querySelectorAll('[data-service-filter]')];
     const serviceCards = [...document.querySelectorAll('[data-service-tags]')];
