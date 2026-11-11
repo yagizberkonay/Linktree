@@ -57,7 +57,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: BOCK_SYSTEM_PROMPT }] },
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: { temperature: 1.15, maxOutputTokens: 140, topP: 0.92 }
+        generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92, thinkingConfig: { thinkingBudget: 0 } }
       })
     });
     const payload = await upstream.json();
