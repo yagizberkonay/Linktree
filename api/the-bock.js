@@ -54,6 +54,26 @@ function sendJson(res, status, body) {
   res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body));
 }
 
+function localBockFallback(question, language) {
+  const lower = question.toLocaleLowerCase('tr-TR');
+  const angry = /sinir|nefret|kızgın|kotu|kötü|saçma|bok|lanet|problem|hata/.test(lower);
+  const happy = /şaka|espri|komik|gül|eğlence|dalga|mutlu/.test(lower);
+  const mood = angry ? 'angry' : happy ? 'happy' : /uyku|yorgun|gece|boş/.test(lower) ? 'sleep' : 'fly';
+  const answers = language === 'tr'
+    ? [
+        'Gemini yine kota duvarına tosladı. Ben de yerel hafızamdan çıktım; şu an bir tost makinesiyle mimari tartışıyorum.',
+        'Soru alındı, ciddiyet reddedildi. Hermes iç denetim sonucu: fazla insan, az sistem, orta karar saçmalık.',
+        'Bulut tarafı naz yaptı. Ben buradayım; teknik olarak cevap veriyorum, ruhen ise bir klasörün içinde yuvarlanıyorum.'
+      ]
+    : [
+        'Gemini hit the quota wall. I came out of local storage instead; currently arguing architecture with a toaster.',
+        'Question received, seriousness rejected. Hermes internal audit: too much human, not enough system, acceptable nonsense.',
+        'The cloud is being precious. I am here; technically answering, spiritually rolling around inside a folder.'
+      ];
+  const answer = answers[Math.floor(Math.random() * answers.length)];
+  return { answer, mood, fallback: true };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -91,6 +111,7 @@ module.exports = async function handler(req, res) {
     if (!upstream.ok) {
       console.error('The Bock upstream failure', { status: upstream.status, message: payload?.error?.message || 'unknown upstream error' });
       const code = [401, 403].includes(upstream.status) ? 'provider_auth' : upstream.status === 429 ? 'provider_quota' : 'upstream_error';
+      if ([401, 403, 429, 500, 503].includes(upstream.status)) return sendJson(res, 200, localBockFallback(question, language));
       return sendJson(res, 502, { error: 'The Bock upstream is being dramatic.', code });
     }
     const rawAnswer = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
