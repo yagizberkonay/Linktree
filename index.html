@@ -90,6 +90,7 @@
       --shadow-sm: 5px 5px 0 var(--carbon);
     }
     * { box-sizing: border-box; }
+    p, h1, h2, h3, a, span { overflow-wrap: anywhere; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -307,32 +308,85 @@
       .field-card:before { top: 20px; right: -24px; font-size: 8rem; }
     }
     @media (max-width: 520px) {
-      .site-shell { padding-top: 12px; }
-      .top-meta { gap: 8px; font-size: .6rem; }
+      .site-shell { width: 100%; padding: 10px 12px 28px; overflow: hidden; }
+      .topbar { min-height: 46px; padding-bottom: 12px; gap: 8px; }
+      .top-meta { gap: 6px; font-size: .56rem; }
       .top-meta > span { display: none; }
       .wordmark { font-size: 1.15rem; }
-      .eyebrow { max-width: 230px; line-height: 1.45; }
-      h1 { max-width: 330px; font-size: clamp(3rem, 16vw, 5rem); }
+      .nav-jump { font-size: .57rem; }
+      .lang-toggle { min-width: 43px; padding: 8px 9px; box-shadow: 3px 3px 0 var(--carbon); }
+      .hero { gap: 20px; padding: 34px 0 30px; }
+      .eyebrow { max-width: 275px; margin-bottom: 14px; font-size: .6rem; line-height: 1.45; letter-spacing: .1em; }
+      .eyebrow:before { width: 10px; height: 10px; flex: 0 0 auto; }
+      h1 { max-width: 100%; font-size: clamp(3rem, 17vw, 5rem); line-height: .84; }
       .hero-lead { font-size: .98rem; padding-left: 14px; border-left-width: 5px; }
-      .panel { box-shadow: 4px 4px 0 var(--carbon); }
-      .content-grid { gap: 16px; padding-top: 34px; }
-      .about { min-height: 0; gap: 30px; }
-      .about h2 { font-size: 2.25rem; }
-      .architecture-card { min-height: 0; }
-      .studio h2 { font-size: 3.4rem; }
-      .hero-actions, .hero-actions .button { width: 100%; }
-      .field-card { box-shadow: 4px 4px 0 var(--carbon); padding: 26px 22px; }
-      .field-card h2 { font-size: 3.4rem; }
-      .field-cta { width: 100%; text-align: center; }
-      .care-card { padding: 26px 22px; box-shadow: 4px 4px 0 var(--carbon); }
-      .care-card h2 { font-size: 3.4rem; }
-      .ecosystem-card { padding: 26px 22px; box-shadow: 4px 4px 0 var(--carbon); }
-      .ecosystem-card h2 { font-size: 3.4rem; }
-      .construction h2 { font-size: clamp(2.45rem, 13vw, 3.4rem); }
-      .companies { padding: 22px; }
+      .panel { padding: 20px 16px; box-shadow: 4px 4px 0 var(--carbon); }
+      .content-grid { gap: 14px; padding-top: 26px; }
+      .section-label { gap: 8px; margin-bottom: 16px; font-size: .59rem; letter-spacing: .1em; }
+      .about { min-height: 0; gap: 24px; }
+      .about h2 { font-size: clamp(2.1rem, 10vw, 2.8rem); }
+      .about p { margin-top: 14px; font-size: .92rem; line-height: 1.52; }
+      .about p + p { font-size: .84rem; }
+      .links { padding: 18px 14px; }
+      .link-list { gap: 8px; }
+      .link-item { padding: 13px 12px; box-shadow: 3px 3px 0 #68645d; }
+      .link-left { gap: 9px; font-size: .78rem; }
+      .phone { margin-top: 18px; padding-top: 14px; }
+      .availability { margin-top: 14px; padding-top: 12px; }
+      .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .hero-actions .button { width: 100%; min-height: 44px; padding: 10px 8px; font-size: .64rem; box-shadow: 3px 3px 0 var(--carbon); }
       .quick-intents { grid-template-columns: 1fr; max-width: none; }
-      .service-grid { grid-template-columns: 1fr 1fr; }
-      .engagement-grid { grid-template-columns: 1fr; }
+      .quick-intent { min-height: 40px; padding: 8px 9px; font-size: .54rem; }
+      .ticker-track { gap: 20px; padding: 11px 0; font-size: .6rem; }
+      .architecture-card { min-height: 0; padding: 18px; }
+      .architecture-card h3 { margin-top: 12px; }
+      .architecture-card p { font-size: .75rem; }
+      .tag-list { gap: 5px; margin-top: 14px; }
+      .tag { padding: 4px 6px; font-size: .56rem; }
+      .service-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .service-card { min-height: 150px; padding: 12px; }
+      .service-card h3 { font-size: .78rem; }
+      .service-card p { font-size: .66rem; }
+      .service-filter { gap: 5px; }
+      .service-filter button { padding: 7px 8px; font-size: .54rem; }
+      .engagement-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .engagement-step { min-height: 0; padding: 12px; }
+      .engagement-step h3 { margin: 16px 0 6px; font-size: .78rem; }
+      .engagement-step p { font-size: .66rem; }
+      .faq-item summary { padding: 12px; font-size: .72rem; }
+      .faq-answer { padding: 0 12px 12px; font-size: .7rem; }
+      .studio { gap: 20px; }
+      .studio h2 { font-size: clamp(3rem, 15vw, 4.2rem); }
+      .studio p { margin-bottom: 0; font-size: .86rem; }
+      .studio-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+      .studio-actions .button { width: 100%; }
+      .field-card { grid-template-columns: 1fr; gap: 20px; box-shadow: 4px 4px 0 var(--carbon); padding: 24px 18px; }
+      .field-card h2 { font-size: clamp(3rem, 15vw, 4.5rem); }
+      .field-card p { font-size: .9rem; }
+      .field-cta { width: 100%; padding: 13px 14px; text-align: center; }
+      .care-card { padding: 22px 16px; box-shadow: 4px 4px 0 var(--carbon); }
+      .care-card h2 { font-size: clamp(3rem, 15vw, 4.3rem); }
+      .care-card .care-intro { margin-top: 14px; font-size: .9rem; }
+      .care-copy { font-size: .76rem; line-height: 1.55; }
+      .ecosystem-card { padding: 22px 16px; box-shadow: 4px 4px 0 var(--carbon); gap: 20px; }
+      .ecosystem-card h2 { font-size: clamp(3rem, 15vw, 4.3rem); }
+      .construction h2 { font-size: clamp(2.5rem, 12.5vw, 3.7rem); }
+      .ecosystem-card .product-lead { margin-top: 14px; font-size: .9rem; }
+      .product-copy { font-size: .76rem; line-height: 1.55; }
+      .product-meta { gap: 5px; margin-top: 16px; }
+      .product-meta span { padding: 5px 6px; font-size: .54rem; }
+      .product-cta { margin-top: 12px; width: 100%; min-height: 44px; padding: 10px 12px; }
+      .companies { padding: 20px 16px; }
+      .companies-founder { font-size: .94rem; }
+      .companies-stats { gap: 7px; margin: 16px 0; }
+      .companies-stat-tile { padding: 11px 12px; }
+      .companies-stat-tile strong { font-size: 1.8rem; }
+      .companies-stat-tile span, .companies-reach, .companies-scope, .companies-structure { font-size: .54rem; line-height: 1.45; }
+      .company-list { gap: 9px; }
+      .company-link { min-height: 0; padding: 14px 12px; gap: 14px; }
+      .company-name { font-size: .8rem; }
+      .company-detail { font-size: .68rem; }
+      .company-fit { font-size: .61rem; }
       .mobile-cta { position: fixed; right: 10px; bottom: 10px; left: 10px; z-index: 15; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 5px; border: 2px solid var(--carbon); background: var(--paper); box-shadow: 4px 4px 0 var(--carbon); }
       .mobile-cta a { display: flex; align-items: center; justify-content: center; min-height: 38px; background: var(--carbon); color: var(--paper); font: 500 .56rem 'DM Mono', monospace; letter-spacing: .04em; }
       .mobile-cta a:nth-child(2) { background: var(--teal); color: var(--carbon); }
@@ -342,6 +396,12 @@
     }
     @media (max-width: 520px) {
       .service-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 380px) {
+      .engagement-grid { grid-template-columns: 1fr; }
+      .hero-actions { grid-template-columns: 1fr; }
+      .top-meta { gap: 4px; }
+      .nav-jump { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
