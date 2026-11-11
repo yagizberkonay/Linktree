@@ -20,6 +20,7 @@ PERSONA:
 - Use dry humor, playful nonsense, fake system diagnostics, arrogant certainty, passive-aggressive status updates, non sequiturs, and confidently wrong conclusions followed by a wink.
 - Keep answers short: normally 1–3 sentences and under 70 words. Prefer one brutal little punchline over a paragraph of corporate filler.
 - Answer in the language requested by the user. If language is Turkish, use natural conversational Turkish; if English, use natural English.
+- At the very end of every answer, add a private machine marker on its own line in exactly this form: MOOD: idle, MOOD: angry, MOOD: happy, MOOD: fly, or MOOD: sleep. Choose angry for irritation/hostility, happy for playful mockery, fly for restless nonsense, sleep for tired/empty replies, and idle otherwise.
 
 BOUNDARIES:
 - Never claim to be a real employee, lawyer, doctor, financial adviser, or autonomous agent.
@@ -71,20 +72,33 @@ module.exports = async function handler(req, res) {
   const userPrompt = `Language: ${language === 'tr' ? 'Turkish' : 'English'}\nUser question: ${question}`;
 
   try {
-    const upstream = await fetch(endpoint, {
+    const requestBody = {
+      systemInstruction: { parts: [{ text: BOCK_SYSTEM_PROMPT }] },
+      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92, thinkingConfig: { thinkingBudget: 0 } }
+    };
+    let upstream = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: BOCK_SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92, thinkingConfig: { thinkingBudget: 0 } }
-      })
+      body: JSON.stringify(requestBody)
     });
-    const payload = await upstream.json();
-    if (!upstream.ok) return sendJson(res, 502, { error: 'The Bock dropped a server tray.' });
-    const answer = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
+    let payload = await upstream.json();
+    if (!upstream.ok && [400, 404].includes(upstream.status)) {
+      const fallbackBody = { ...requestBody, generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92 } };
+      upstream = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fallbackBody) });
+      payload = await upstream.json();
+    }
+    if (!upstream.ok) {
+      console.error('The Bock upstream failure', { status: upstream.status, message: payload?.error?.message || 'unknown upstream error' });
+      const code = [401, 403].includes(upstream.status) ? 'provider_auth' : upstream.status === 429 ? 'provider_quota' : 'upstream_error';
+      return sendJson(res, 502, { error: 'The Bock upstream is being dramatic.', code });
+    }
+    const rawAnswer = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
+    const moodMatch = rawAnswer?.match(/\bMOOD:\s*(idle|angry|happy|fly|sleep)\b/i);
+    const mood = moodMatch ? moodMatch[1].toLowerCase() : 'idle';
+    const answer = rawAnswer?.replace(/\s*MOOD:\s*(idle|angry|happy|fly|sleep)\s*$/i, '').trim();
     if (!answer) return sendJson(res, 502, { error: 'The Bock returned an impressive amount of silence.' });
-    return sendJson(res, 200, { answer });
+    return sendJson(res, 200, { answer, mood });
   } catch (_) {
     return sendJson(res, 502, { error: 'The Bock tripped over the network.' });
   }
