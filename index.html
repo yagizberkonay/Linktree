@@ -242,7 +242,8 @@
     .companies-scope { margin: -10px 0 22px; color: #5f5b54; font-size: .62rem; letter-spacing: .08em; }
     .companies-structure { margin: -8px 0 22px; border-left: 4px solid var(--coral); padding-left: 11px; color: var(--carbon); font-size: .62rem; letter-spacing: .07em; }
     .company-list { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 12px; }
-    .company-link { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 18px; min-height: 142px; border: 2px solid var(--carbon); padding: 16px; background: var(--cream); transition: transform .15s linear, box-shadow .15s linear, background .15s linear; }
+    .company-link { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 22px; min-height: 142px; border: 2px solid var(--carbon); padding: 16px; background: var(--cream); transition: transform .15s linear, box-shadow .15s linear, background .15s linear; }
+    .company-link > span:last-child { display: block; min-width: 0; }
     .company-link.primary { background: var(--yellow); font-weight: 800; box-shadow: 4px 4px 0 var(--carbon); }
     .company-link.secondary { font-weight: 800; color: var(--carbon); box-shadow: 4px 4px 0 var(--carbon); }
     .company-link.foundry { background: var(--coral); }
@@ -251,15 +252,18 @@
     .company-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
     .company-name { font-size: .88rem; font-weight: 800; letter-spacing: -.02em; }
     .company-mark { font: 500 .62rem 'DM Mono', monospace; color: #6b665e; }
-    .company-detail { margin: 0; max-width: 28ch; font-size: .72rem; line-height: 1.45; font-weight: 600; }
-    .company-role { margin: 0 0 7px; font: 500 .58rem 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
-    .company-status { display: inline-block; margin: 0 0 8px; border: 1px solid currentColor; padding: 4px 6px; font: 500 .54rem 'DM Mono', monospace; letter-spacing: .06em; }
-    .company-partnership { margin: 10px 0 0; font-size: .64rem; line-height: 1.35; font-weight: 700; }
-    .company-fit { margin: 10px 0 0; max-width: 30ch; font-size: .65rem; line-height: 1.4; font-weight: 600; }
-    .company-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+    .company-detail { display: block; margin: 12px 0 0; max-width: 28ch; font-size: .72rem; line-height: 1.5; font-weight: 600; }
+    .company-role { display: block; margin: 0 0 9px; font: 500 .58rem 'DM Mono', monospace; line-height: 1.45; letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
+    .company-status { display: table; margin: 0 0 10px; border: 1px solid currentColor; padding: 4px 6px; font: 500 .54rem 'DM Mono', monospace; line-height: 1.3; letter-spacing: .06em; }
+    .company-partnership { display: block; margin: 12px 0 0; font-size: .64rem; line-height: 1.45; font-weight: 700; }
+    .company-fit { display: block; margin: 12px 0 0; max-width: 30ch; font-size: .65rem; line-height: 1.45; font-weight: 600; }
+    .company-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
     .company-tags span { border: 1px solid currentColor; padding: 4px 6px; font: 500 .54rem 'DM Mono', monospace; letter-spacing: .04em; }
     .status-badge { display: inline-block; border: 1px solid currentColor; padding: 4px 6px; font: 500 .54rem 'DM Mono', monospace; letter-spacing: .06em; }
-    .field-card .status-badge, .care-card .status-badge, .ecosystem-card .status-badge { margin-top: 14px; }
+    .field-card .status-badge, .care-card .status-badge, .ecosystem-card .status-badge { display: table; margin-top: 14px; }
+    .ecosystem-card > div:first-child > .section-label + .status-badge { margin-bottom: 16px; }
+    .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; line-height: 1.2; }
+    .button span { min-width: 0; }
     footer { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-top: 34px; font-size: .68rem; color: #5f5b54; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
     .footer-link { border-bottom: 1px solid currentColor; padding-bottom: 2px; transition: color .15s linear; }
@@ -383,10 +387,15 @@
       .companies-stat-tile strong { font-size: 1.8rem; }
       .companies-stat-tile span, .companies-reach, .companies-scope, .companies-structure { font-size: .54rem; line-height: 1.45; }
       .company-list { gap: 9px; }
-      .company-link { min-height: 0; padding: 14px 12px; gap: 14px; }
+      .company-link { min-height: 0; padding: 16px 12px; gap: 20px; }
       .company-name { font-size: .8rem; }
-      .company-detail { font-size: .68rem; }
-      .company-fit { font-size: .61rem; }
+      .company-role { margin-bottom: 8px; font-size: .54rem; }
+      .company-status { margin-bottom: 9px; font-size: .5rem; }
+      .company-detail { margin-top: 10px; font-size: .68rem; line-height: 1.5; }
+      .company-partnership, .company-fit { margin-top: 10px; font-size: .61rem; line-height: 1.45; }
+      .company-tags { gap: 5px; margin-top: 12px; }
+      .company-tags span { padding: 4px 5px; font-size: .5rem; }
+      .status-badge { line-height: 1.35; }
       .mobile-cta { position: fixed; right: 10px; bottom: 10px; left: 10px; z-index: 15; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 5px; border: 2px solid var(--carbon); background: var(--paper); box-shadow: 4px 4px 0 var(--carbon); }
       .mobile-cta a { display: flex; align-items: center; justify-content: center; min-height: 38px; background: var(--carbon); color: var(--paper); font: 500 .56rem 'DM Mono', monospace; letter-spacing: .04em; }
       .mobile-cta a:nth-child(2) { background: var(--teal); color: var(--carbon); }
