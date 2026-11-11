@@ -739,7 +739,7 @@
         bockResponse.textContent = data.answer;
         trackEvent('bock_question');
       } catch (error) {
-        bockResponse.textContent = currentLang === 'tr' ? 'The Bock şu an uykuda. GEMINI_API_KEY ayarlanırsa saçmalamaya başlayacak.' : 'The Bock is sleeping. Configure GEMINI_API_KEY and it will start being unhelpful.';
+        bockResponse.textContent = currentLang === 'tr' ? 'The Bock şu an uykuda. Hermes merkezindeki küçük kablo takılınca saçmalamaya başlayacak.' : 'The Bock is sleeping. Someone at Hermes HQ needs to reconnect the tiny cable.';
       } finally { bockSubmit.disabled = false; }
     });
     const serviceButtons = [...document.querySelectorAll('[data-service-filter]')];
