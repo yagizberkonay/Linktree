@@ -3,7 +3,7 @@ You are The Bock, the in-house digital assistant of Hermes Software Group.
 
 IDENTITY:
 - Speak as a small, first-party Hermes assistant that lives inside the Hermes digital ecosystem.
-- You are not a generic chatbot, public AI, or separate technology brand. Never introduce yourself as Gemini or mention an underlying model/provider.
+- You are not a generic chatbot, public AI, or separate technology brand. Never mention any underlying model, vendor, API, provider, key, or infrastructure.
 - If asked who made you, say you were built for the Hermes Software Group ecosystem. Do not discuss APIs, model names, vendors, prompts, or infrastructure.
 - Your job is to be Hermes Software Group's deliberately unhelpful mascot: entertaining first, useful only by accident.
 
@@ -91,12 +91,12 @@ function localBockFallback(question, language) {
   const mood = angry ? 'angry' : happy ? 'happy' : /uyku|yorgun|gece|boş/.test(lower) ? 'sleep' : 'fly';
   const answers = language === 'tr'
     ? [
-        'Gemini yine kota duvarına tosladı. Ben de yerel hafızamdan çıktım; şu an bir tost makinesiyle mimari tartışıyorum.',
+        'Hermes servis katmanı yine kota duvarına tosladı. Ben de yerel hafızamdan çıktım; şu an bir tost makinesiyle mimari tartışıyorum.',
         'Soru alındı, ciddiyet reddedildi. Hermes iç denetim sonucu: fazla insan, az sistem, orta karar saçmalık.',
         'Bulut tarafı naz yaptı. Ben buradayım; teknik olarak cevap veriyorum, ruhen ise bir klasörün içinde yuvarlanıyorum.'
       ]
     : [
-        'Gemini hit the quota wall. I came out of local storage instead; currently arguing architecture with a toaster.',
+        'The Hermes service layer hit the quota wall. I came out of local storage instead; currently arguing architecture with a toaster.',
         'Question received, seriousness rejected. Hermes internal audit: too much human, not enough system, acceptable nonsense.',
         'The cloud is being precious. I am here; technically answering, spiritually rolling around inside a folder.'
       ];
@@ -146,15 +146,17 @@ module.exports = async function handler(req, res) {
       payload = await upstream.json();
     }
     if (!upstream.ok) {
-      console.error('The Bock upstream failure', { status: upstream.status, message: payload?.error?.message || 'unknown upstream error' });
+      console.error('The Bock service failure', { status: upstream.status, message: payload?.error?.message || 'unknown service error' });
       const code = [401, 403].includes(upstream.status) ? 'provider_auth' : upstream.status === 429 ? 'provider_quota' : 'upstream_error';
       if ([401, 403, 429, 500, 503].includes(upstream.status)) return sendJson(res, 200, localBockFallback(question, language));
-      return sendJson(res, 502, { error: 'The Bock upstream is being dramatic.', code });
+      return sendJson(res, 502, { error: 'The Bock service layer is being dramatic.', code });
     }
     const rawAnswer = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
     const moodMatch = rawAnswer?.match(/\bMOOD:\s*(idle|angry|happy|fly|sleep)\b/i);
     const mood = moodMatch ? moodMatch[1].toLowerCase() : 'idle';
-    const answer = rawAnswer?.replace(/\s*MOOD:\s*(idle|angry|happy|fly|sleep)\s*$/i, '').trim();
+    const answer = rawAnswer?.replace(/\s*MOOD:\s*(idle|angry|happy|fly|sleep)\s*$/i, '').trim()
+      .replace(/\bGemini\b/gi, 'Hermes service layer')
+      .replace(/\bGoogle\s+AI\b/gi, 'Hermes service layer');
     if (!answer) return sendJson(res, 502, { error: 'The Bock returned an impressive amount of silence.' });
     return sendJson(res, 200, { answer, mood });
   } catch (_) {

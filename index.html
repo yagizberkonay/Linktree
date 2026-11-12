@@ -800,10 +800,10 @@
         trackEvent('bock_question');
       } catch (error) {
         bockResponse.textContent = error.message === 'provider_auth'
-          ? (currentLang === 'tr' ? 'The Bock’un anahtarı geçersiz. Hermes kasası “bunu da mı ben kontrol edeceğim?” diyor.' : 'The Bock’s provider key is invalid. Hermes HQ is pretending this is a feature.')
+          ? (currentLang === 'tr' ? 'The Bock’un erişim anahtarı geçersiz. Hermes kasası “bunu da mı ben kontrol edeceğim?” diyor.' : 'The Bock’s access key is invalid. Hermes HQ is pretending this is a feature.')
           : error.message === 'provider_quota'
             ? (currentLang === 'tr' ? 'The Bock kota duvarına çarptı. Biraz bekleyin; ego hâlâ sınırsız.' : 'The Bock hit the quota wall. Wait a bit; the ego is still unlimited.')
-            : (currentLang === 'tr' ? 'The Bock upstream’i dramatik davranıyor. Hermes merkezindeki küçük kablo yine çıkmış.' : 'The Bock upstream is being dramatic. Someone unplugged the tiny Hermes cable again.');
+            : (currentLang === 'tr' ? 'The Bock servis katmanı dramatik davranıyor. Hermes merkezindeki küçük kablo yine çıkmış.' : 'The Bock service layer is being dramatic. Someone unplugged the tiny Hermes cable again.');
       } finally { bockResponse.removeAttribute('aria-busy'); bockSubmit.disabled = false; }
     });
     const serviceButtons = [...document.querySelectorAll('[data-service-filter]')];
