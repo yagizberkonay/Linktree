@@ -151,6 +151,30 @@ module.exports = async function handler(req, res) {
         clearTimeout(timeout);
       }
     };
+    const requestGroq = async () => {
+      const groqKey = process.env.GROQ_API_KEY;
+      if (!groqKey) return null;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 18000);
+      try {
+        const messages = [
+          { role: 'system', content: BOCK_SYSTEM_PROMPT },
+          ...history.map(turn => ({ role: turn.role === 'model' ? 'assistant' : 'user', content: turn.parts[0].text })),
+          { role: 'user', content: userPrompt }
+        ];
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
+          body: JSON.stringify({ model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', messages, temperature: 1.15, max_tokens: 220, top_p: 0.92 }),
+          signal: controller.signal
+        });
+        let payload = null;
+        try { payload = await response.json(); } catch (_) { payload = {}; }
+        return { response, payload };
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
     const retryable = status => [408, 429, 500, 502, 503, 504].includes(status);
     let result = await request(requestBody);
     let upstream = result.response;
@@ -171,13 +195,20 @@ module.exports = async function handler(req, res) {
       upstream = result.response;
       payload = result.payload;
     }
+    let rawAnswer = upstream.ok ? payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim() : '';
     if (!upstream.ok) {
+      const groqResult = await requestGroq();
+      if (groqResult?.response.ok) {
+        rawAnswer = groqResult.payload.choices?.[0]?.message?.content?.trim();
+        console.warn('The Bock used backup service');
+      }
+    }
+    if (!rawAnswer) {
       console.error('The Bock service failure', { status: upstream.status, message: payload?.error?.message || 'unknown service error' });
       const code = [401, 403].includes(upstream.status) ? 'provider_auth' : upstream.status === 429 ? 'provider_quota' : 'upstream_error';
       if ([429, 500, 502, 503, 504].includes(upstream.status)) return sendJson(res, 200, localBockFallback(question, language));
       return sendJson(res, 502, { error: 'The Bock service layer is being dramatic.', code });
     }
-    const rawAnswer = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
     const moodMatch = rawAnswer?.match(/\bMOOD:\s*(idle|angry|happy|fly|sleep)\b/i);
     const mood = moodMatch ? moodMatch[1].toLowerCase() : 'idle';
     const answer = rawAnswer?.replace(/\s*MOOD:\s*(idle|angry|happy|fly|sleep)\s*$/i, '').trim()
