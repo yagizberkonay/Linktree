@@ -285,7 +285,7 @@
     .bock-close { width: 36px; height: 36px; border: 2px solid var(--carbon); background: var(--paper); font-size: 1.1rem; font-weight: 800; }
     .bock-subtitle { max-width: 42ch; margin: 18px 0 0; font-size: .8rem; line-height: 1.5; font-weight: 700; }
     .bock-stage { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 18px; margin-top: 20px; border: 2px solid var(--carbon); background: var(--paper); padding: 10px; }
-    .bock-figure { width: 132px; height: 132px; object-fit: contain; background: #000; image-rendering: auto; }
+    .bock-figure { width: 132px; height: 132px; object-fit: contain; background: var(--paper); image-rendering: auto; }
     .bock-status { margin: 0; font: 800 .64rem 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
     .bock-status:before { content: '●'; margin-right: 7px; color: var(--teal); }
     .bock-form { margin-top: 12px; }
@@ -723,11 +723,11 @@
     const bockFigure = document.getElementById('bockFigure');
     const bockStatus = document.getElementById('bockStatus');
     const bockMoods = {
-      idle: { file: '1000054928.webm', label: 'IDLE / PRETENDING TO WORK' },
-      angry: { file: '1000054925.webm', label: 'ANGRY / SYSTEM OFFENDED' },
-      happy: { file: '1000054927.webm', label: 'HAPPY / MOCKERY DETECTED' },
-      fly: { file: '1000054926.webm', label: 'FLY / BRAIN LEAVING THE CHAT' },
-      sleep: { file: '1000054929.webm', label: 'SLEEP / ABSOLUTELY NO THOUGHTS' }
+      idle: { file: 'bock-idle.webm', label: 'IDLE / PRETENDING TO WORK' },
+      angry: { file: 'bock-angry.webm', label: 'ANGRY / SYSTEM OFFENDED' },
+      happy: { file: 'bock-happy.webm', label: 'HAPPY / MOCKERY DETECTED' },
+      fly: { file: 'bock-flying.webm', label: 'FLY / BRAIN LEAVING THE CHAT' },
+      sleep: { file: 'bock-sleeping.webm', label: 'SLEEP / ABSOLUTELY NO THOUGHTS' }
     };
     let bockAmbientIndex = 0;
     let bockAmbientTimer;
