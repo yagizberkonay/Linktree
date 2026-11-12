@@ -724,6 +724,7 @@
     const bockResponse = document.getElementById('bockResponse');
     const bockFigures = [document.getElementById('bockFigureA'), document.getElementById('bockFigureB')];
     let activeBockFigure = 0;
+    const bockHistory = [];
     const bockStatus = document.getElementById('bockStatus');
     const bockMoods = {
       idle: { file: 'bock-idle.webm', label: 'IDLE / PRETENDING TO WORK' },
@@ -789,10 +790,12 @@
       bockResponse.setAttribute('aria-busy', 'true');
       setBockMood('fly', true);
       try {
-        const response = await fetch('/api/the-bock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language: currentLang }) });
+        const response = await fetch('/api/the-bock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language: currentLang, history: bockHistory.slice(-8) }) });
         const data = await response.json();
         if (!response.ok) throw new Error(data.code || data.error || 'The Bock is unavailable.');
         bockResponse.textContent = data.answer;
+        bockHistory.push({ role: 'user', content: question }, { role: 'assistant', content: data.answer });
+        if (bockHistory.length > 8) bockHistory.splice(0, bockHistory.length - 8);
         setBockMood(data.mood || 'idle', true);
         trackEvent('bock_question');
       } catch (error) {

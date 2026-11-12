@@ -100,16 +100,23 @@ module.exports = async function handler(req, res) {
 
   const question = typeof req.body?.question === 'string' ? req.body.question.trim().slice(0, 240) : '';
   const language = req.body?.language === 'tr' ? 'tr' : 'en';
+  const history = Array.isArray(req.body?.history)
+    ? req.body.history
+        .filter(turn => turn && ['user', 'assistant'].includes(turn.role) && typeof turn.content === 'string')
+        .slice(-8)
+        .map(turn => ({ role: turn.role === 'assistant' ? 'model' : 'user', parts: [{ text: turn.content.trim().slice(0, 500) }] }))
+        .filter(turn => turn.parts[0].text)
+    : [];
   if (!question) return sendJson(res, 400, { error: 'Ask The Bock something first.' });
 
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const userPrompt = `Language: ${language === 'tr' ? 'Turkish' : 'English'}\nUser question: ${question}`;
+  const userPrompt = `Language: ${language === 'tr' ? 'Turkish' : 'English'}\nCurrent user question: ${question}`;
 
   try {
     const requestBody = {
       systemInstruction: { parts: [{ text: BOCK_SYSTEM_PROMPT }] },
-      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      contents: [...history, { role: 'user', parts: [{ text: userPrompt }] }],
       generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92, thinkingConfig: { thinkingBudget: 0 } }
     };
     let upstream = await fetch(endpoint, {
