@@ -134,21 +134,47 @@ module.exports = async function handler(req, res) {
       contents: [...history, { role: 'user', parts: [{ text: userPrompt }] }],
       generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92, thinkingConfig: { thinkingBudget: 0 } }
     };
-    let upstream = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody)
-    });
-    let payload = await upstream.json();
+    const request = async body => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 18000);
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        let payload = null;
+        try { payload = await response.json(); } catch (_) { payload = {}; }
+        return { response, payload };
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
+    const retryable = status => [408, 429, 500, 502, 503, 504].includes(status);
+    let result = await request(requestBody);
+    let upstream = result.response;
+    let payload = result.payload;
     if (!upstream.ok && [400, 404].includes(upstream.status)) {
-      const fallbackBody = { ...requestBody, generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92 } };
-      upstream = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fallbackBody) });
-      payload = await upstream.json();
+      const compatibleBody = { ...requestBody, generationConfig: { temperature: 1.15, maxOutputTokens: 220, topP: 0.92 } };
+      result = await request(compatibleBody);
+      upstream = result.response;
+      payload = result.payload;
+    }
+    for (let attempt = 0; !upstream.ok && retryable(upstream.status) && attempt < 2; attempt += 1) {
+      const retryAfter = Number(upstream.headers.get('retry-after'));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 2500)
+        : 500 * (attempt + 1);
+      await new Promise(resolve => setTimeout(resolve, delay));
+      result = await request(requestBody);
+      upstream = result.response;
+      payload = result.payload;
     }
     if (!upstream.ok) {
       console.error('The Bock service failure', { status: upstream.status, message: payload?.error?.message || 'unknown service error' });
       const code = [401, 403].includes(upstream.status) ? 'provider_auth' : upstream.status === 429 ? 'provider_quota' : 'upstream_error';
-      if ([401, 403, 429, 500, 503].includes(upstream.status)) return sendJson(res, 200, localBockFallback(question, language));
+      if ([429, 500, 502, 503, 504].includes(upstream.status)) return sendJson(res, 200, localBockFallback(question, language));
       return sendJson(res, 502, { error: 'The Bock service layer is being dramatic.', code });
     }
     const rawAnswer = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
