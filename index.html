@@ -285,7 +285,9 @@
     .bock-close { width: 36px; height: 36px; border: 2px solid var(--carbon); background: var(--paper); font-size: 1.1rem; font-weight: 800; }
     .bock-subtitle { max-width: 42ch; margin: 18px 0 0; font-size: .8rem; line-height: 1.5; font-weight: 700; }
     .bock-stage { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 18px; margin-top: 20px; border: 2px solid var(--carbon); background: var(--paper); padding: 10px; }
-    .bock-figure { width: 132px; height: 132px; object-fit: contain; background: var(--paper); image-rendering: auto; }
+    .bock-figure-stack { position: relative; width: 132px; height: 132px; overflow: hidden; background: var(--paper); }
+    .bock-figure { position: absolute; inset: 0; width: 132px; height: 132px; object-fit: contain; background: var(--paper); image-rendering: auto; opacity: 0; transition: opacity .22s ease-in-out; }
+    .bock-figure.is-active { opacity: 1; }
     .bock-status { margin: 0; font: 800 .64rem 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
     .bock-status:before { content: '●'; margin-right: 7px; color: var(--teal); }
     .bock-form { margin-top: 12px; }
@@ -384,7 +386,7 @@
       .bock-form { grid-template-columns: 1fr; }
       .bock-submit { min-height: 44px; }
       .bock-stage { grid-template-columns: 92px 1fr; gap: 12px; }
-      .bock-figure { width: 92px; height: 92px; }
+      .bock-figure-stack, .bock-figure { width: 92px; height: 92px; }
       .quick-intents { grid-template-columns: 1fr; max-width: none; }
       .quick-intent { min-height: 40px; padding: 8px 9px; font-size: .54rem; }
       .ticker-track { gap: 20px; padding: 11px 0; font-size: .6rem; }
@@ -681,7 +683,7 @@
     <section class="bock-panel" role="dialog" aria-modal="true" aria-labelledby="bockTitle" tabindex="-1">
       <div class="bock-header"><h2 id="bockTitle">THE<br>BOCK.</h2><button class="bock-close" id="bockClose" type="button" aria-label="Close dialog">×</button></div>
       <p class="bock-subtitle" data-i18n="bockSubtitle">A tiny, questionably qualified Hermes ecosystem intelligence unit.</p>
-      <div class="bock-stage"><video class="bock-figure" id="bockFigure" autoplay loop muted playsinline aria-label="The Bock status animation"></video><p class="bock-status mono" id="bockStatus" aria-live="polite">IDLE / PRETENDING TO WORK</p></div>
+      <div class="bock-stage"><div class="bock-figure-stack" aria-label="The Bock status animation"><video class="bock-figure is-active" id="bockFigureA" src="/assets/bock/bock-idle.webm" autoplay loop muted playsinline aria-hidden="false"></video><video class="bock-figure" id="bockFigureB" autoplay loop muted playsinline aria-hidden="true"></video></div><p class="bock-status mono" id="bockStatus" aria-live="polite">IDLE / PRETENDING TO WORK</p></div>
       <form class="bock-form" id="bockForm"><input class="bock-input" id="bockInput" name="question" maxlength="240" autocomplete="off" data-i18n-placeholder="bockPlaceholder" placeholder="Ask something mildly important…"><button class="bock-submit" type="submit" data-i18n="bockSubmit">SEND IT</button></form>
       <p class="bock-response" id="bockResponse" aria-live="polite" data-i18n="bockGreeting">The Bock is online. Ask a question. Regret is optional.</p>
       <p class="bock-note mono" data-i18n="bockNote">SHORT QUESTIONS. STRANGE ANSWERS. NO LEGAL ADVICE.</p>
@@ -720,7 +722,8 @@
     const bockInput = document.getElementById('bockInput');
     const bockSubmit = bockForm.querySelector('.bock-submit');
     const bockResponse = document.getElementById('bockResponse');
-    const bockFigure = document.getElementById('bockFigure');
+    const bockFigures = [document.getElementById('bockFigureA'), document.getElementById('bockFigureB')];
+    let activeBockFigure = 0;
     const bockStatus = document.getElementById('bockStatus');
     const bockMoods = {
       idle: { file: 'bock-idle.webm', label: 'IDLE / PRETENDING TO WORK' },
@@ -733,10 +736,22 @@
     let bockAmbientTimer;
     function setBockMood(mood, hold = false) {
       const selected = bockMoods[mood] || bockMoods.idle;
-      bockFigure.src = `/assets/bock/${selected.file}`;
       bockStatus.textContent = selected.label;
-      bockFigure.load();
-      bockFigure.play().catch(() => {});
+      const currentFigure = bockFigures[activeBockFigure];
+      const nextIndex = activeBockFigure === 0 ? 1 : 0;
+      const nextFigure = bockFigures[nextIndex];
+      nextFigure.oncanplay = () => {
+        nextFigure.play().catch(() => {});
+        nextFigure.classList.add('is-active');
+        currentFigure.classList.remove('is-active');
+        currentFigure.setAttribute('aria-hidden', 'true');
+        nextFigure.setAttribute('aria-hidden', 'false');
+        activeBockFigure = nextIndex;
+        nextFigure.oncanplay = null;
+      };
+      nextFigure.src = `/assets/bock/${selected.file}`;
+      nextFigure.load();
+      if (nextFigure.readyState >= 3) nextFigure.oncanplay();
       if (hold) {
         clearTimeout(bockAmbientTimer);
         bockAmbientTimer = setTimeout(() => setBockAmbient(), 6500);
