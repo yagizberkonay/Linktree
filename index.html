@@ -288,8 +288,8 @@
     .bock-figure-stack { position: relative; width: 132px; height: 132px; overflow: hidden; background: var(--paper); }
     .bock-figure { position: absolute; inset: 0; width: 132px; height: 132px; object-fit: contain; background: var(--paper); image-rendering: auto; opacity: 0; transition: opacity .22s ease-in-out; }
     .bock-figure.is-active { opacity: 1; }
-    .bock-status { margin: 0; font: 800 .64rem 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
-    .bock-status:before { content: '●'; margin-right: 7px; color: var(--teal); }
+    .bock-thought { margin: 0; color: var(--carbon); font: 500 .76rem/1.55 'DM Mono', monospace; }
+    .bock-thought:before { content: '↳'; margin-right: 8px; color: var(--teal); font-weight: 800; }
     .bock-form { margin-top: 12px; }
     .bock-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 20px; }
     .bock-input { min-width: 0; border: 2px solid var(--carbon); background: var(--paper); color: var(--carbon); padding: 12px; font: 500 .75rem 'DM Mono', monospace; }
@@ -683,13 +683,14 @@
     <section class="bock-panel" role="dialog" aria-modal="true" aria-labelledby="bockTitle" tabindex="-1">
       <div class="bock-header"><h2 id="bockTitle">THE<br>BOCK.</h2><button class="bock-close" id="bockClose" type="button" aria-label="Close dialog">×</button></div>
       <p class="bock-subtitle" data-i18n="bockSubtitle">A tiny, questionably qualified Hermes ecosystem intelligence unit.</p>
-      <div class="bock-stage"><div class="bock-figure-stack" aria-label="The Bock status animation"><video class="bock-figure is-active" id="bockFigureA" src="/assets/bock/bock-idle.webm" autoplay loop muted playsinline aria-hidden="false"></video><video class="bock-figure" id="bockFigureB" autoplay loop muted playsinline aria-hidden="true"></video></div><p class="bock-status mono" id="bockStatus" aria-live="polite">IDLE / PRETENDING TO WORK</p></div>
+      <div class="bock-stage"><div class="bock-figure-stack" aria-label="The Bock animation"><video class="bock-figure is-active" id="bockFigureA" src="/assets/bock/bock-idle.webm" autoplay loop muted playsinline aria-hidden="false"></video><video class="bock-figure" id="bockFigureB" autoplay loop muted playsinline aria-hidden="true"></video></div><p class="bock-thought" id="bockThought" aria-live="polite"></p></div>
       <form class="bock-form" id="bockForm"><input class="bock-input" id="bockInput" name="question" maxlength="240" autocomplete="off" data-i18n-placeholder="bockPlaceholder" placeholder="Ask something mildly important…"><button class="bock-submit" type="submit" data-i18n="bockSubmit">SEND IT</button></form>
       <p class="bock-response" id="bockResponse" aria-live="polite" data-i18n="bockGreeting">The Bock is online. Ask a question. Regret is optional.</p>
       <p class="bock-note mono" data-i18n="bockNote">SHORT QUESTIONS. STRANGE ANSWERS. NO LEGAL ADVICE.</p>
     </section>
   </div>
 
+  <script src="/assets/bock-thoughts.js"></script>
   <script>
     let currentLang = 'en';
     try { currentLang = localStorage.getItem('hermes-language') || 'en'; } catch (_) {}
@@ -725,19 +726,43 @@
     const bockFigures = [document.getElementById('bockFigureA'), document.getElementById('bockFigureB')];
     let activeBockFigure = 0;
     const bockHistory = [];
-    const bockStatus = document.getElementById('bockStatus');
+    const bockThought = document.getElementById('bockThought');
+    let lastBockThought = '';
     const bockMoods = {
-      idle: { file: 'bock-idle.webm', label: 'IDLE / PRETENDING TO WORK' },
-      angry: { file: 'bock-angry.webm', label: 'ANGRY / SYSTEM OFFENDED' },
-      happy: { file: 'bock-happy.webm', label: 'HAPPY / MOCKERY DETECTED' },
-      fly: { file: 'bock-flying.webm', label: 'FLY / BRAIN LEAVING THE CHAT' },
-      sleep: { file: 'bock-sleeping.webm', label: 'SLEEP / ABSOLUTELY NO THOUGHTS' }
+      idle: { file: 'bock-idle.webm' },
+      angry: { file: 'bock-angry.webm' },
+      happy: { file: 'bock-happy.webm' },
+      fly: { file: 'bock-flying.webm' },
+      sleep: { file: 'bock-sleeping.webm' }
     };
+    const bockThoughtStopWords = new Set(['the', 'and', 'with', 'this', 'that', 'from', 'bir', 'ile', 'için', 'olan', 'çok', 'daha', 'gibi', 'bazen', 'şunu', 'bunu', 'not']);
+    function thoughtTokens(text) { return (text || '').toLocaleLowerCase('tr-TR').match(/[a-zçğıöşü]{4,}/g)?.filter(token => !bockThoughtStopWords.has(token)) || []; }
+    function setBockThought(mood = 'idle', context = '') {
+      const languageThoughts = window.BOCK_THOUGHTS?.[currentLang] || window.BOCK_THOUGHTS?.en || [];
+      if (!languageThoughts.length) return;
+      const contextTokens = new Set(thoughtTokens(context));
+      const moodTokens = {
+        angry: currentLang === 'tr' ? ['hata', 'problem', 'güvenlik', 'karmaşıklık', 'borç'] : ['error', 'problem', 'security', 'complexity'],
+        happy: currentLang === 'tr' ? ['şaka', 'ayrıntı', 'fikir', 'kullanıcı'] : ['detail', 'idea', 'user'],
+        fly: currentLang === 'tr' ? ['belirsizlik', 'karmaşa', 'soru', 'otomasyon'] : ['uncertainty', 'question', 'automation'],
+        sleep: currentLang === 'tr' ? ['beklemek', 'sessiz', 'yorgun', 'sade'] : ['wait', 'quiet', 'tired', 'simple'],
+        idle: currentLang === 'tr' ? ['sistem', 'kod', 'ürün', 'mimari'] : ['system', 'code', 'product', 'architecture']
+      }[mood] || [];
+      const ranked = languageThoughts.map(text => {
+        const tokens = thoughtTokens(text);
+        const contextScore = tokens.reduce((score, token) => score + (contextTokens.has(token) ? 5 : 0), 0);
+        const moodScore = tokens.reduce((score, token) => score + (moodTokens.includes(token) ? 2 : 0), 0);
+        return { text, score: contextScore + moodScore + Math.random() * 2 };
+      }).sort((a, b) => b.score - a.score);
+      const candidates = ranked.filter(item => item.text !== lastBockThought).slice(0, Math.min(24, ranked.length));
+      lastBockThought = (candidates[Math.floor(Math.random() * candidates.length)] || ranked[0]).text;
+      bockThought.textContent = lastBockThought;
+    }
     let bockAmbientIndex = 0;
     let bockAmbientTimer;
-    function setBockMood(mood, hold = false) {
+    function setBockMood(mood, hold = false, context = '') {
       const selected = bockMoods[mood] || bockMoods.idle;
-      bockStatus.textContent = selected.label;
+      setBockThought(mood, context);
       const currentFigure = bockFigures[activeBockFigure];
       const nextIndex = activeBockFigure === 0 ? 1 : 0;
       const nextFigure = bockFigures[nextIndex];
@@ -788,7 +813,7 @@
       bockSubmit.disabled = true;
       bockResponse.textContent = '';
       bockResponse.setAttribute('aria-busy', 'true');
-      setBockMood('fly', true);
+      setBockMood('fly', true, question);
       try {
         const response = await fetch('/api/the-bock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language: currentLang, history: bockHistory.slice(-8) }) });
         const data = await response.json();
@@ -796,7 +821,7 @@
         bockResponse.textContent = data.answer;
         bockHistory.push({ role: 'user', content: question }, { role: 'assistant', content: data.answer });
         if (bockHistory.length > 8) bockHistory.splice(0, bockHistory.length - 8);
-        setBockMood(data.mood || 'idle', true);
+        setBockMood(data.mood || 'idle', true, question);
         trackEvent('bock_question');
       } catch (error) {
         bockResponse.textContent = error.message === 'provider_auth'
