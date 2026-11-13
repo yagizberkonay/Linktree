@@ -81,7 +81,24 @@ Return only the answer to the user. No preamble, no labels, no quotation marks a
 `.trim();
 
 function sendJson(res, status, body) {
-  res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').send(JSON.stringify(body));
+  res.status(status).setHeader('Content-Type', 'application/json; charset=utf-8').setHeader('Cache-Control', 'no-store').send(JSON.stringify(body));
+}
+
+const rateBuckets = globalThis.__bockRateBuckets || (globalThis.__bockRateBuckets = new Map());
+function clientKey(req) {
+  return String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'anonymous').split(',')[0].trim().slice(0, 80) || 'anonymous';
+}
+function allowRequest(req) {
+  const now = Date.now();
+  const key = clientKey(req);
+  const bucket = rateBuckets.get(key) || { started: now, count: 0 };
+  if (now - bucket.started >= 5 * 60 * 1000) { bucket.started = now; bucket.count = 0; }
+  bucket.count += 1;
+  rateBuckets.set(key, bucket);
+  if (rateBuckets.size > 1000) {
+    for (const [entryKey, entry] of rateBuckets) if (now - entry.started >= 5 * 60 * 1000) rateBuckets.delete(entryKey);
+  }
+  return bucket.count <= 10;
 }
 
 function localBockFallback(question, language) {
@@ -110,8 +127,10 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 405, { error: 'The Bock only accepts questions.' });
   }
 
+  if (!allowRequest(req)) return sendJson(res, 429, { error: 'The Bock needs a five-minute personality break.', code: 'rate_limited' });
+
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return sendJson(res, 503, { error: 'The Bock is sleeping.' });
+  if (!apiKey && !process.env.GROQ_API_KEY) return sendJson(res, 503, { error: 'The Bock is sleeping.' });
 
   const question = typeof req.body?.question === 'string' ? req.body.question.trim().slice(0, 240) : '';
   const language = req.body?.language === 'tr' ? 'tr' : 'en';
@@ -123,6 +142,7 @@ module.exports = async function handler(req, res) {
         .filter(turn => turn.parts[0].text)
     : [];
   if (!question) return sendJson(res, 400, { error: 'Ask The Bock something first.' });
+  if (history.length > 8 || history.some(turn => turn.parts[0].text.length > 500)) return sendJson(res, 400, { error: 'The Bock refuses to carry a novel in its pockets.', code: 'context_too_large' });
 
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -176,7 +196,7 @@ module.exports = async function handler(req, res) {
       }
     };
     const retryable = status => [408, 429, 500, 502, 503, 504].includes(status);
-    let result = await request(requestBody);
+    let result = apiKey ? await request(requestBody) : { response: { ok: false, status: 503, headers: { get: () => null } }, payload: {} };
     let upstream = result.response;
     let payload = result.payload;
     if (!upstream.ok && [400, 404].includes(upstream.status)) {
@@ -185,7 +205,7 @@ module.exports = async function handler(req, res) {
       upstream = result.response;
       payload = result.payload;
     }
-    for (let attempt = 0; !upstream.ok && retryable(upstream.status) && attempt < 2; attempt += 1) {
+    for (let attempt = 0; apiKey && !upstream.ok && retryable(upstream.status) && attempt < 2; attempt += 1) {
       const retryAfter = Number(upstream.headers.get('retry-after'));
       const delay = Number.isFinite(retryAfter) && retryAfter > 0
         ? Math.min(retryAfter * 1000, 2500)

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Yağız Berk Önay — Hermes Software Group</title>
+  <desc id="desc">Founder-led software, automation, and digital systems.</desc>
+  <rect width="1200" height="630" fill="#F6F4F0"/>
+  <rect x="54" y="52" width="1092" height="526" fill="#FFD100" stroke="#1A1A1A" stroke-width="8"/>
+  <rect x="82" y="80" width="20" height="20" fill="#00D293" stroke="#1A1A1A" stroke-width="4"/>
+  <text x="124" y="101" font-family="Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="5" fill="#1A1A1A">HERMES SOFTWARE GROUP®</text>
+  <text x="82" y="300" font-family="Arial, sans-serif" font-size="104" font-weight="900" letter-spacing="-7" fill="#1A1A1A">YAĞIZ BERK</text>
+  <text x="82" y="405" font-family="Arial, sans-serif" font-size="104" font-weight="900" letter-spacing="-7" fill="#1A1A1A">ÖNAY</text>
+  <rect x="82" y="475" width="10" height="48" fill="#FF6B6B"/>
+  <text x="116" y="510" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="2" fill="#1A1A1A">SOFTWARE / AI / SYSTEMS</text>
+  <text x="1090" y="535" text-anchor="end" font-family="monospace" font-size="18" letter-spacing="2" fill="#1A1A1A">LINKHUB.HERMESSOFTWARE.SPACE</text>
+</svg>

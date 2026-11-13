@@ -10,9 +10,11 @@
   <meta property="og:description" content="Founder-led software, automation, and operational systems across Hermes Software Group, Foundry LLC, and Meridian Corp.">
   <meta property="og:url" content="https://linkhub.hermessoftware.space">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://linkhub.hermessoftware.space/og-image.svg">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Yağız Berk Önay | Hermes Software Group Ecosystem">
   <meta name="twitter:description" content="Founder-led software, automation, and operational systems serving 10K+ customers across 7 markets.">
+  <meta name="twitter:image" content="https://linkhub.hermessoftware.space/og-image.svg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -74,9 +76,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="canonical" href="https://linkhub.hermessoftware.space">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@800;900&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script defer src="https://unpkg.com/@phosphor-icons/web"></script>
   <style>
     :root {
       --cream: #F6F4F0;
@@ -336,6 +337,7 @@
     .system-readout span { border: 2px solid var(--carbon); padding: 9px 8px; background: rgba(255,253,248,.48); font: 500 .58rem 'DM Mono', monospace; letter-spacing: .06em; text-align: center; }
     .system-readout span:before { content: '●'; display: block; margin-bottom: 6px; color: var(--coral); font-size: .7rem; }
     .mobile-cta { display: none; }
+    .mobile-cta.is-hidden { transform: translateY(calc(100% + 18px)); opacity: 0; pointer-events: none; }
     @media (prefers-reduced-motion: reduce) {
       .surprise-cat { animation: none; }
     }
@@ -445,11 +447,17 @@
       .company-tags span { padding: 4px 5px; font-size: .5rem; }
       .status-badge { line-height: 1.35; }
       .mobile-cta { position: fixed; right: 10px; bottom: 10px; left: 10px; z-index: 15; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 5px; border: 2px solid var(--carbon); background: var(--paper); box-shadow: 4px 4px 0 var(--carbon); }
+      .mobile-cta { bottom: calc(10px + env(safe-area-inset-bottom)); padding-bottom: calc(5px + env(safe-area-inset-bottom)); transition: transform .2s ease, opacity .2s ease; }
       .mobile-cta a { display: flex; align-items: center; justify-content: center; min-height: 38px; background: var(--carbon); color: var(--paper); font: 500 .56rem 'DM Mono', monospace; letter-spacing: .04em; }
       .mobile-cta a:nth-child(2) { background: var(--teal); color: var(--carbon); }
       .mobile-cta a:nth-child(3) { background: var(--yellow); color: var(--carbon); }
       body { padding-bottom: 68px; }
       footer { flex-direction: column; }
+    }
+    @media (max-width: 420px) {
+      .bock-stage { grid-template-columns: 1fr; gap: 10px; text-align: center; }
+      .bock-figure-stack { margin: 0 auto; }
+      .bock-thought { font-size: .68rem; }
     }
     @media (max-width: 520px) {
       .service-grid { grid-template-columns: 1fr; }
@@ -463,6 +471,7 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *:before, *:after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .ticker-track { animation: none !important; }
     }
   </style>
 </head>
@@ -828,6 +837,10 @@
           ? (currentLang === 'tr' ? 'The Bock’un erişim anahtarı geçersiz. Hermes kasası “bunu da mı ben kontrol edeceğim?” diyor.' : 'The Bock’s access key is invalid. Hermes HQ is pretending this is a feature.')
           : error.message === 'provider_quota'
             ? (currentLang === 'tr' ? 'The Bock kota duvarına çarptı. Biraz bekleyin; ego hâlâ sınırsız.' : 'The Bock hit the quota wall. Wait a bit; the ego is still unlimited.')
+            : error.message === 'rate_limited'
+              ? (currentLang === 'tr' ? 'The Bock beş dakikalık kişilik molasına çıktı. Aynı soruyu on kere sormak sistemi ikna etmiyor.' : 'The Bock is taking a five-minute personality break. Asking the same thing ten times is not persuasion.')
+              : error.message === 'context_too_large'
+                ? (currentLang === 'tr' ? 'Bu kadar geçmişi cebimde taşıyamam. Kısa sor; romanı yayınevine gönder.' : 'I cannot carry that much context in my pockets. Ask briefly; send the novel to a publisher.')
             : (currentLang === 'tr' ? 'The Bock servis katmanı dramatik davranıyor. Hermes merkezindeki küçük kablo yine çıkmış.' : 'The Bock service layer is being dramatic. Someone unplugged the tiny Hermes cable again.');
       } finally { bockResponse.removeAttribute('aria-busy'); bockSubmit.disabled = false; }
     });
@@ -878,7 +891,9 @@
     const modalTitle = document.getElementById('modalTitle');
     const modalContent = document.getElementById('modalContent');
     const modalPanel = modal.querySelector('.modal');
-    function openModal(type) {
+    let modalReturnFocus = null;
+    function openModal(type, opener = null) {
+      modalReturnFocus = opener;
       const content = legalContent[type][currentLang];
       modalTitle.textContent = content[0];
       modalContent.innerHTML = content[1];
@@ -889,8 +904,9 @@
     function closeModal() {
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
+      if (modalReturnFocus) modalReturnFocus.focus();
     }
-    document.querySelectorAll('[data-modal]').forEach(button => button.addEventListener('click', () => openModal(button.dataset.modal)));
+    document.querySelectorAll('[data-modal]').forEach(button => button.addEventListener('click', () => openModal(button.dataset.modal, button)));
     modal.querySelector('.modal-close').addEventListener('click', closeModal);
     modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
     const easterEggModal = document.getElementById('easterEggModal');
@@ -930,6 +946,20 @@
     const surpriseTrigger = document.getElementById('surpriseTrigger');
     const surpriseClose = document.getElementById('surpriseClose');
     const mobileCta = document.querySelector('.mobile-cta');
+    let lastScrollY = window.scrollY;
+    let ctaScrollTimer;
+    function updateMobileCta() {
+      if (!mobileCta || window.innerWidth > 520 || surpriseModal.classList.contains('is-open')) return;
+      const currentScrollY = window.scrollY;
+      const scrollingDown = currentScrollY > lastScrollY + 6;
+      const nearFooter = window.innerHeight + currentScrollY >= document.documentElement.scrollHeight - 180;
+      mobileCta.classList.toggle('is-hidden', scrollingDown || nearFooter);
+      lastScrollY = Math.max(0, currentScrollY);
+    }
+    window.addEventListener('scroll', () => {
+      clearTimeout(ctaScrollTimer);
+      ctaScrollTimer = setTimeout(updateMobileCta, 50);
+    }, { passive: true });
     const spinningCat = document.getElementById('spinningCat');
     const pettingCat = document.getElementById('pettingCat');
     const catStage = document.getElementById('catStage');
@@ -956,13 +986,13 @@
       resetCat();
       surpriseModal.classList.add('is-open');
       surpriseModal.setAttribute('aria-hidden', 'false');
-      mobileCta.hidden = true;
+      mobileCta.classList.add('is-hidden');
       surpriseDialog.focus();
     }
     function closeSurprise() {
       surpriseModal.classList.remove('is-open');
       surpriseModal.setAttribute('aria-hidden', 'true');
-      mobileCta.hidden = false;
+      mobileCta.classList.remove('is-hidden');
       surpriseTrigger.focus();
     }
     surpriseTrigger.addEventListener('click', openSurprise);
