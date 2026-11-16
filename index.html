@@ -179,36 +179,6 @@
     .service-card h3 { margin: 0 0 9px; font-size: .85rem; letter-spacing: -.03em; }
     .service-card p { margin: 0; color: #4f4c47; font-size: .72rem; line-height: 1.45; }
     .service-card .tag-list { margin-top: 14px; }
-    .pricing { grid-column: span 12; background: var(--carbon); color: var(--paper); }
-    .pricing .section-label { color: var(--yellow); }
-    .pricing .section-label:after { background: var(--paper); }
-    .pricing-intro { max-width: 680px; margin: -5px 0 24px; color: #d5d1c8; font-size: .88rem; line-height: 1.5; }
-    .pricing-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, .6fr); gap: 18px; align-items: stretch; }
-    .pricing-controls { display: grid; gap: 18px; }
-    .pricing-step { border: 2px solid #68645d; padding: 14px; background: #242424; }
-    .pricing-step-label { display: block; margin-bottom: 10px; color: var(--yellow); font: 500 .62rem 'DM Mono', monospace; letter-spacing: .1em; }
-    .pricing-options { display: flex; flex-wrap: wrap; gap: 7px; }
-    .pricing-select { width: 100%; border: 2px solid #8a867e; background: #242424; color: var(--paper); padding: 11px 12px; font: 600 .7rem 'DM Mono', monospace; }
-    .pricing-select:focus { outline: 2px solid var(--yellow); outline-offset: 2px; }
-    .pricing-option { border: 2px solid #8a867e; background: transparent; color: var(--paper); padding: 9px 11px; font: 800 .66rem Inter, sans-serif; letter-spacing: .03em; transition: background .15s linear, color .15s linear, border-color .15s linear; }
-    .pricing-option:hover, .pricing-option:focus-visible, .pricing-option.is-selected { border-color: var(--yellow); background: var(--yellow); color: var(--carbon); outline: none; }
-    .pricing-option.company-hermes.is-selected { background: var(--yellow); }
-    .pricing-option.company-meridian.is-selected { background: var(--teal); border-color: var(--teal); }
-    .pricing-option.company-foundry.is-selected { background: var(--coral); border-color: var(--coral); }
-    .pricing-option.company-freelance.is-selected { background: #77736d; border-color: #77736d; color: var(--paper); }
-    .pricing-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-    .pricing-feature { position: relative; display: flex; align-items: center; min-height: 42px; border: 1px solid #68645d; padding: 8px 9px 8px 27px; color: #dedbd4; font: 500 .6rem 'DM Mono', monospace; cursor: pointer; }
-    .pricing-feature input { position: absolute; opacity: 0; }
-    .pricing-feature:before { content: ''; position: absolute; left: 9px; width: 9px; height: 9px; border: 1px solid #aaa69f; }
-    .pricing-feature:has(input:checked) { border-color: var(--coral); background: rgba(255,107,107,.16); color: var(--paper); }
-    .pricing-feature:has(input:checked):before { border-color: var(--coral); background: var(--coral); box-shadow: inset 0 0 0 2px #242424; }
-    .pricing-result { display: flex; min-height: 100%; flex-direction: column; justify-content: space-between; border: 2px solid var(--paper); padding: 20px; background: var(--paper); color: var(--carbon); box-shadow: 5px 5px 0 var(--yellow); }
-    .pricing-result-label { margin: 0; font: 500 .62rem 'DM Mono', monospace; letter-spacing: .1em; }
-    .pricing-amount { margin: 16px 0 6px; color: var(--coral); font-size: clamp(2rem, 4vw, 3.4rem); line-height: .95; letter-spacing: -.08em; }
-    .pricing-range { margin: 0; color: #5f5b54; font: 500 .66rem 'DM Mono', monospace; line-height: 1.45; }
-    .pricing-note { margin: 18px 0 0; color: #5f5b54; font-size: .68rem; line-height: 1.45; }
-    .pricing-cta { width: 100%; margin-top: 20px; box-shadow: 4px 4px 0 var(--carbon); }
-    .pricing-updated { margin: 14px 0 0; color: #aaa69f; font: 500 .56rem 'DM Mono', monospace; line-height: 1.4; }
     .engagement { grid-column: span 7; background: var(--yellow); }
     .engagement-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .engagement-step { border: 2px solid var(--carbon); padding: 15px; background: rgba(255,253,248,.58); min-height: 142px; }
@@ -602,49 +572,6 @@
           </div>
         </section>
 
-        <section class="panel pricing" id="pricing" aria-labelledby="pricing-heading">
-          <div class="section-label mono"><i class="ph ph-calculator" aria-hidden="true"></i><span id="pricing-heading" data-i18n="pricingTitle">Pricing / Estimate</span></div>
-          <h2 class="sr-only" id="pricing-form-title" data-i18n="pricingTitle">Pricing / Estimate</h2>
-          <p class="pricing-intro" data-i18n="pricingIntro">Build a premium ballpark from the Hermes catalogue. No form, no sales call — just an indicative range before scoping.</p>
-          <div class="pricing-grid">
-            <div class="pricing-controls" aria-describedby="pricing-form-title">
-              <div class="pricing-step"><span class="pricing-step-label mono">01 / <span data-i18n="pricingCompanyLabel">COMPANY</span></span><div class="pricing-options" role="tablist" aria-label="Company">
-                <button class="pricing-option company-hermes is-selected" type="button" role="tab" aria-selected="true" data-company="hermes" data-i18n="pricingHermes">HERMES SOFTWARE GROUP</button>
-                <button class="pricing-option company-meridian" type="button" role="tab" aria-selected="false" data-company="meridian" data-i18n="pricingMeridian">MERIDIAN CORP.</button>
-                <button class="pricing-option company-foundry" type="button" role="tab" aria-selected="false" data-company="foundry" data-i18n="pricingFoundry">FOUNDRY LLC</button>
-                <button class="pricing-option company-freelance" type="button" role="tab" aria-selected="false" data-company="freelance" data-i18n="pricingFreelance">HIRE YAĞIZ / FREELANCE</button>
-              </div></div>
-              <div class="pricing-step"><label class="pricing-step-label mono" for="pricingProduct">02 / <span data-i18n="pricingProductLabel">PRODUCT / SERVICE</span></label><select class="pricing-select" id="pricingProduct" aria-label="Product or service"></select></div>
-              <div class="pricing-step"><span class="pricing-step-label mono">03 / <span data-i18n="pricingProjectLabel">PROJECT TYPE</span></span><div class="pricing-options" role="group" aria-label="Project type">
-                <button class="pricing-option is-selected" type="button" data-project="platform" data-i18n="pricingPlatform">PLATFORM</button>
-                <button class="pricing-option" type="button" data-project="mobile" data-i18n="pricingMobile">MOBILE / APP</button>
-                <button class="pricing-option" type="button" data-project="architecture" data-i18n="pricingArchitecture">ARCHITECTURE</button>
-                <button class="pricing-option" type="button" data-project="automation" data-i18n="pricingAutomation">AI / AUTOMATION</button>
-              </div></div>
-              <div class="pricing-step"><span class="pricing-step-label mono">04 / <span data-i18n="pricingComplexityLabel">COMPLEXITY</span></span><div class="pricing-options" role="group" aria-label="Complexity">
-                <button class="pricing-option" type="button" data-complexity="starter" data-i18n="pricingStarter">STARTER</button>
-                <button class="pricing-option is-selected" type="button" data-complexity="standard" data-i18n="pricingStandard">STANDARD</button>
-                <button class="pricing-option" type="button" data-complexity="advanced" data-i18n="pricingAdvanced">ADVANCED</button>
-                <button class="pricing-option" type="button" data-complexity="enterprise" data-i18n="pricingEnterprise">ENTERPRISE</button>
-              </div></div>
-              <div class="pricing-step"><span class="pricing-step-label mono">05 / <span data-i18n="pricingNeedsLabel">OPTIONAL NEEDS</span></span><div class="pricing-features">
-                <label class="pricing-feature"><input type="checkbox" data-feature="auth"><span data-i18n="pricingAuth">AUTH</span></label>
-                <label class="pricing-feature"><input type="checkbox" data-feature="payments"><span data-i18n="pricingPayments">PAYMENTS</span></label>
-                <label class="pricing-feature"><input type="checkbox" data-feature="ai"><span data-i18n="pricingAi">AI / RAG</span></label>
-                <label class="pricing-feature"><input type="checkbox" data-feature="integrations"><span data-i18n="pricingIntegrations">INTEGRATIONS</span></label>
-                <label class="pricing-feature"><input type="checkbox" data-feature="admin"><span data-i18n="pricingAdmin">ADMIN</span></label>
-                <label class="pricing-feature"><input type="checkbox" data-feature="data"><span data-i18n="pricingData">DATA / API</span></label>
-                <label class="pricing-feature"><input type="checkbox" data-feature="brand"><span data-i18n="pricingBrand">BRAND / UX</span></label>
-                <label class="pricing-feature"><input type="checkbox" data-feature="support"><span data-i18n="pricingSupport">CARE / SUPPORT</span></label>
-              </div></div>
-            </div>
-            <aside class="pricing-result" aria-live="polite">
-              <div><p class="pricing-result-label mono" data-i18n="pricingResultLabel">ESTIMATED PROJECT RANGE / USD</p><div class="pricing-amount" id="pricingAmount">$150K–$600K</div><p class="pricing-range" id="pricingRange" data-i18n="pricingRangeStandard">Indicative range for a standard engagement.</p><p class="pricing-note" data-i18n="pricingDisclaimer">Ballpark only. Final scope, risk, capacity, third-party costs, and taxes are confirmed after discovery.</p></div>
-              <div><a class="button button-light pricing-cta" id="pricingCta" href="mailto:info@hermessoftware.space?subject=Hermes%20Pricing%20Estimate" data-track="pricing_cta" data-i18n="pricingCta">START A CONVERSATION →</a><p class="pricing-updated mono" data-i18n="pricingUpdated">PREMIUM CATALOGUE POSITION / NOT A BINDING QUOTE</p></div>
-            </aside>
-          </div>
-        </section>
-
         <section class="panel engagement" aria-labelledby="engagement-heading">
           <div class="section-label mono"><i class="ph ph-path" aria-hidden="true"></i><span id="engagement-heading" data-i18n="engagementTitle">How We Work</span></div>
           <div class="engagement-grid">
@@ -807,7 +734,6 @@
       currentLang = currentLang === 'en' ? 'tr' : 'en';
       try { localStorage.setItem('hermes-language', currentLang); } catch (_) {}
       updateContent();
-      updatePricing();
     }
     const bockModal = document.getElementById('bockModal');
     const bockPanel = bockModal.querySelector('.bock-panel');
@@ -929,105 +855,6 @@
             : (currentLang === 'tr' ? 'The Bock servis katmanı dramatik davranıyor. Hermes merkezindeki küçük kablo yine çıkmış.' : 'The Bock service layer is being dramatic. Someone unplugged the tiny Hermes cable again.');
       } finally { bockResponse.removeAttribute('aria-busy'); bockSubmit.disabled = false; }
     });
-    const pricingState = { company: 'hermes', product: 'custom-web', project: 'platform', complexity: 'standard', features: new Set() };
-    const pricingCatalog = {
-      hermes: { platform: [3000, 150000], mobile: [6000, 180000], architecture: [1000, 50000], automation: [8000, 240000] },
-      meridian: { platform: [5000, 180000], mobile: [8000, 200000], architecture: [2000, 75000], automation: [10000, 300000] },
-      foundry: { platform: [1000, 120000], mobile: [4000, 140000], architecture: [1000, 45000], automation: [5000, 200000] },
-      freelance: { platform: [1000, 80000], mobile: [2500, 100000], architecture: [1000, 35000], automation: [4000, 150000] }
-    };
-    const pricingProducts = {
-      hermes: [
-        { id: 'corporate-website', name: 'Corporate Website — from $5K', base: 5000, project: 'platform' },
-        { id: 'premium-website', name: 'Premium Corporate Website — from $9K', base: 9000, project: 'platform' },
-        { id: 'custom-web', name: 'Custom Web Application — from $15K', base: 15000, project: 'platform' },
-        { id: 'enterprise-web', name: 'Enterprise Web Application — from $35K', base: 35000, project: 'platform' },
-        { id: 'saas', name: 'Complex SaaS Platform — from $45K', base: 45000, project: 'platform' },
-        { id: 'erp', name: 'ERP Development — from $50K', base: 50000, project: 'platform' },
-        { id: 'mobile', name: 'Cross-platform Mobile — from $25K', base: 25000, project: 'mobile' },
-        { id: 'cloud', name: 'Cloud Architecture — from $7.5K', base: 7500, project: 'architecture' },
-        { id: 'integration', name: 'Enterprise Integration — from $20K', base: 20000, project: 'automation' }
-      ],
-      meridian: [
-        { id: 'ai-readiness', name: 'AI Readiness Assessment — from $5K', base: 5000, project: 'automation' },
-        { id: 'ai-agent', name: 'Custom AI Agent — from $12.5K', base: 12500, project: 'automation' },
-        { id: 'enterprise-agent', name: 'Enterprise AI Agent Platform — from $50K', base: 50000, project: 'automation' },
-        { id: 'workflow', name: 'Workflow Automation — from $3.5K', base: 3500, project: 'automation' },
-        { id: 'rag', name: 'RAG System Development — from $12.5K', base: 12500, project: 'automation' },
-        { id: 'enterprise-ai', name: 'Enterprise AI Platform — from $75K', base: 75000, project: 'automation' },
-        { id: 'intelligence', name: 'Enterprise Intelligence Platform — from $100K', base: 100000, project: 'platform' }
-      ],
-      foundry: [
-        { id: 'llc', name: 'US LLC Formation Assistance — from $1.25K', base: 1250, project: 'architecture' },
-        { id: 'delaware', name: 'Delaware C-Corp Formation — from $3K', base: 3000, project: 'architecture' },
-        { id: 'holding', name: 'Holding Structure Planning — from $5K', base: 5000, project: 'architecture' },
-        { id: 'blueprint', name: 'Venture Blueprint — from $10K', base: 10000, project: 'platform' },
-        { id: 'venture', name: 'Venture Building Program — from $25K', base: 25000, project: 'platform' },
-        { id: 'launch', name: 'Full Venture Launch Program — from $50K', base: 50000, project: 'platform' },
-        { id: 'ops', name: 'Business Operations Audit — from $5K', base: 5000, project: 'architecture' },
-        { id: 'brand', name: 'Premium Brand Development — from $10K', base: 10000, project: 'platform' }
-      ],
-      freelance: [
-        { id: 'engineering', name: 'Senior Software Engineering — $200/hour', base: 200, project: 'platform', unit: '/hour' },
-        { id: 'api', name: 'API Architecture — $225/hour', base: 225, project: 'architecture', unit: '/hour' },
-        { id: 'saas-consulting', name: 'SaaS Architecture Consulting — $250/hour', base: 250, project: 'architecture', unit: '/hour' },
-        { id: 'ai-consulting', name: 'AI Engineering Consulting — $250/hour', base: 250, project: 'automation', unit: '/hour' },
-        { id: 'cto', name: 'CTO Advisory — $350/hour', base: 350, project: 'architecture', unit: '/hour' },
-        { id: 'codebase', name: 'Codebase Review — from $2.5K', base: 2500, project: 'architecture' },
-        { id: 'due-diligence', name: 'Technical Due Diligence — from $5K', base: 5000, project: 'architecture' },
-        { id: 'advisory', name: 'Private Advisory — from $7.5K/month', base: 7500, project: 'architecture', unit: '/month' }
-      ]
-    };
-    const pricingProduct = document.getElementById('pricingProduct');
-    const complexityMultipliers = { starter: .65, standard: 1, advanced: 1.45, enterprise: 2.2 };
-    const featureMultipliers = { auth: .06, payments: .08, ai: .18, integrations: .12, admin: .08, data: .1, brand: .06, support: .1 };
-    const pricingAmount = document.getElementById('pricingAmount');
-    const pricingRange = document.getElementById('pricingRange');
-    const pricingCta = document.getElementById('pricingCta');
-    const pricingCompanyNames = { hermes: 'Hermes Software Group', meridian: 'Meridian Corp.', foundry: 'Foundry LLC', freelance: 'Yağız Berk Önay — Freelance' };
-    function formatPricing(value) { return value < 1000 ? `$${Math.round(value).toLocaleString('en-US')}` : value < 10000 ? `$${Math.round(value / 100) * 100}` : `$${Math.round(value / 1000).toLocaleString('en-US')}K`; }
-    function populatePricingProducts() {
-      const products = pricingProducts[pricingState.company] || [];
-      pricingProduct.innerHTML = products.map(product => `<option value="${product.id}">${product.name}</option>`).join('');
-      pricingState.product = products[0]?.id || '';
-      if (products[0]?.project) pricingState.project = products[0].project;
-      document.querySelectorAll('[data-project]').forEach(option => option.classList.toggle('is-selected', option.dataset.project === pricingState.project));
-      updatePricing();
-    }
-    function updatePricing() {
-      const selectedProduct = (pricingProducts[pricingState.company] || []).find(product => product.id === pricingState.product);
-      const catalogueRange = pricingCatalog[pricingState.company][pricingState.project];
-      const minimum = selectedProduct ? selectedProduct.base : catalogueRange[0];
-      const maximum = selectedProduct ? Math.min(Math.max(selectedProduct.base * 2.5, selectedProduct.base + 1000), catalogueRange[1]) : catalogueRange[1];
-      const complexity = complexityMultipliers[pricingState.complexity];
-      const featureLoad = [...pricingState.features].reduce((sum, feature) => sum + (featureMultipliers[feature] || 0), 0);
-      const multiplier = complexity * (1 + Math.min(featureLoad, .55));
-      const roundPrice = value => value < 10000 ? Math.round(value / 100) * 100 : value < 50000 ? Math.round(value / 500) * 500 : Math.round(value / 5000) * 5000;
-      const low = roundPrice(minimum * multiplier);
-      const high = roundPrice(maximum * multiplier);
-      const unit = selectedProduct?.unit || '';
-      pricingAmount.textContent = `${formatPricing(low)}${unit}–${formatPricing(high)}${unit}`;
-      pricingRange.textContent = currentLang === 'tr' ? `${pricingCompanyNames[pricingState.company]} için gösterge niteliğinde tahmin.` : `Indicative range for ${pricingCompanyNames[pricingState.company]}.`;
-      const isFreelance = pricingState.company === 'freelance';
-      pricingCta.href = `mailto:info@yagizberkonay.com.tr?subject=${encodeURIComponent(isFreelance ? 'Freelance project estimate — Yağız Berk Önay' : `${pricingCompanyNames[pricingState.company]} pricing estimate`)}`;
-      pricingCta.textContent = isFreelance ? (currentLang === 'tr' ? 'YAĞIZ İLE ÇALIŞ →' : 'HIRE YAĞIZ →') : (currentLang === 'tr' ? 'GÖRÜŞME BAŞLAT →' : 'START A CONVERSATION →');
-    }
-    pricingProduct.addEventListener('change', () => { pricingState.product = pricingProduct.value; const selected = pricingProducts[pricingState.company].find(product => product.id === pricingState.product); if (selected?.project) pricingState.project = selected.project; document.querySelectorAll('[data-project]').forEach(option => option.classList.toggle('is-selected', option.dataset.project === pricingState.project)); updatePricing(); });
-    function selectPricingOption(selector, value, stateKey) {
-      pricingState[stateKey] = value;
-      if (stateKey === 'company') populatePricingProducts();
-      document.querySelectorAll(selector).forEach(option => {
-        const selected = option.dataset[stateKey === 'company' ? 'company' : stateKey] === value;
-        option.classList.toggle('is-selected', selected);
-        if (option.getAttribute('role') === 'tab') option.setAttribute('aria-selected', String(selected));
-      });
-      updatePricing();
-    }
-    document.querySelectorAll('[data-company]').forEach(option => option.addEventListener('click', () => selectPricingOption('[data-company]', option.dataset.company, 'company')));
-    document.querySelectorAll('[data-project]').forEach(option => option.addEventListener('click', () => { pricingState.product = ''; pricingProduct.value = ''; selectPricingOption('[data-project]', option.dataset.project, 'project'); }));
-    document.querySelectorAll('[data-complexity]').forEach(option => option.addEventListener('click', () => selectPricingOption('[data-complexity]', option.dataset.complexity, 'complexity')));
-    document.querySelectorAll('[data-feature]').forEach(input => input.addEventListener('change', () => { if (input.checked) pricingState.features.add(input.dataset.feature); else pricingState.features.delete(input.dataset.feature); updatePricing(); }));
-    populatePricingProducts();
     const serviceButtons = [...document.querySelectorAll('[data-service-filter]')];
     const serviceCards = [...document.querySelectorAll('[data-service-tags]')];
     function filterServices(filter) {
@@ -1199,7 +1026,6 @@
       document.querySelectorAll('.compact-details').forEach(detail => { detail.open = false; });
     }
     updateContent();
-    updatePricing();
   </script>
 </body>
 </html>
