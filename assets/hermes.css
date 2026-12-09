@@ -44,6 +44,7 @@
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
     .quick-intents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 720px; margin-top: 18px; }
     .quick-intent { display: flex; align-items: center; min-height: 46px; border: 2px solid var(--carbon); padding: 9px 11px; background: var(--paper); box-shadow: 3px 3px 0 var(--carbon); font: 500 .58rem 'DM Mono', monospace; line-height: 1.25; letter-spacing: .06em; transition: transform .15s linear, box-shadow .15s linear, background .15s linear; }
+    .quick-intent.client-portal { background: var(--yellow); font-weight: 800; }
     .quick-intent:hover, .quick-intent:focus-visible { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--carbon); background: var(--yellow); outline: none; }
     .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border: var(--line); padding: 12px 18px; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; box-shadow: var(--shadow-sm); transition: transform .15s linear, box-shadow .15s linear, background .15s linear; }
     .button:hover, .button:focus-visible, .link-item:hover, .link-item:focus-visible, .field-card:hover, .field-card:focus-visible { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--carbon); outline: none; }
