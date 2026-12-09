@@ -139,7 +139,7 @@ module.exports = async function handler(req, res) {
   if (!question) return sendJson(res, 400, { error: 'Ask The Bock something first.' });
   if (history.length > 8 || history.some(turn => turn.parts[0].text.length > 500)) return sendJson(res, 400, { error: 'The Bock refuses to carry a novel in its pockets.', code: 'context_too_large' });
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const userPrompt = `Language: ${language === 'tr' ? 'Turkish' : 'English'}\nCurrent user question: ${question}`;
 

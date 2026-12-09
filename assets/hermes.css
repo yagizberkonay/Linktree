@@ -496,3 +496,16 @@ html.js-motion .panel:not(.is-in){box-shadow:0 0 0 var(--carbon);transform:trans
 .logo-rail::after{background:linear-gradient(-90deg,#fff,transparent)}
 .logo-item{background:#fff}
 .logo-item img{filter:none;opacity:1}
+/* partners v2: floating logo cards */
+.logo-rail{border:0;box-shadow:none;background:transparent;padding:10px 8px 18px;margin-top:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.logo-rail::before,.logo-rail::after{display:none}
+.logo-track{animation-duration:46s}
+.logo-group{gap:20px;padding-right:20px}
+.logo-item{min-width:210px;height:110px;padding:0 30px;border:var(--line);box-shadow:5px 5px 0 var(--carbon);transition:transform .2s cubic-bezier(.2,.9,.2,1),box-shadow .2s}
+.logo-item:nth-child(3n+2){transform:translateY(8px)}
+.logo-item:hover{transform:translate(-3px,-5px) rotate(-1.2deg);box-shadow:9px 9px 0 var(--coral)}
+.logo-item img{transform:none!important}
+.logo-item:hover img{transform:scale(1.06)!important}
+
+.logo-item img{mix-blend-mode:normal;max-width:200px}
+.logo-item{min-width:230px;height:124px}

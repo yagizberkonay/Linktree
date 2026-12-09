@@ -409,13 +409,13 @@ let currentLang = 'en';
       } else panels.forEach(p => p.classList.add('is-in'));
     })();
 
-    // Logos live in /assets/partners/ (PNG or SVG). Until a file exists, the brand name shows as a text wordmark.
+    // Logos live in /assets/partners/ (WebP, PNG or SVG). Until a file exists, the brand name shows as a text wordmark.
     window.HERMES_PARTNERS = window.HERMES_PARTNERS || [
-      { name: 'Clemta', logo: '/assets/partners/clemta.png', h: 48 },
-      { name: 'Formic', logo: '/assets/partners/formic.png', h: 48 },
-      { name: 'Trendyol', logo: '/assets/partners/trendyol.png', h: 30 },
-      { name: 'Google', logo: '/assets/partners/google.png', h: 40 },
-      { name: 'Kipaş', logo: '/assets/partners/kipas.png', h: 58 }
+      { name: 'Clemta', logo: '/assets/partners/clemta.webp', h: 36 },
+      { name: 'Formic', logo: '/assets/partners/formic.webp', h: 58 },
+      { name: 'Trendyol', logo: '/assets/partners/trendyol.webp', h: 38 },
+      { name: 'Google', logo: '/assets/partners/google.webp', h: 58 },
+      { name: 'Kipaş', logo: '/assets/partners/kipas.webp', h: 80 }
     ];
     (function partnerRail() {
       const track = document.getElementById('logoTrack'); if (!track || !window.HERMES_PARTNERS.length) return;
