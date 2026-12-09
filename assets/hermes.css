@@ -489,3 +489,10 @@ html.js-motion .panel:not(.is-in){box-shadow:0 0 0 var(--carbon);transform:trans
 .wordmark{font-weight:800;font-size:1.45rem;letter-spacing:-.04em;color:var(--carbon);transition:color .2s,transform .2s}
 .logo-item:hover .wordmark{color:var(--coral);transform:scale(1.08)}
 @media (prefers-reduced-motion:reduce){.logo-track{animation:none!important}.logo-rail{overflow-x:auto}}
+
+.logo-item img{mix-blend-mode:multiply;max-width:150px}
+.logo-rail{background:#fff}
+.logo-rail::before{background:linear-gradient(90deg,#fff,transparent)}
+.logo-rail::after{background:linear-gradient(-90deg,#fff,transparent)}
+.logo-item{background:#fff}
+.logo-item img{filter:none;opacity:1}

@@ -358,7 +358,7 @@ let currentLang = 'en';
     window.HERMES_BOOKING_URL = window.HERMES_BOOKING_URL || ''; // e.g. a Cal.com / Calendly link; adds a "Book a call" button
     function renderCases() {
       const section = document.getElementById('work'), grid = document.getElementById('casesGrid'); if (!section || !grid) return;
-      const items = window.HERMES_CASES; section.hidden = !items.length;
+      const items = window.HERMES_CASES || []; section.hidden = !items.length;
       grid.replaceChildren(...items.map(c => {
         const card = document.createElement(/^https:\/\//.test(c.url || '') ? 'a' : 'div'); card.className = 'case-card';
         if (card.tagName === 'A') { card.href = c.url; card.target = '_blank'; card.rel = 'noopener noreferrer'; }
@@ -409,13 +409,13 @@ let currentLang = 'en';
       } else panels.forEach(p => p.classList.add('is-in'));
     })();
 
-    // Drop each official SVG into /assets/partners/. Until a file exists, the brand name shows as a text wordmark.
+    // Logos live in /assets/partners/ (PNG or SVG). Until a file exists, the brand name shows as a text wordmark.
     window.HERMES_PARTNERS = window.HERMES_PARTNERS || [
-      { name: 'Clemta', logo: '/assets/partners/clemta.svg' },
-      { name: 'Formic', logo: '/assets/partners/formic.svg' },
-      { name: 'Trendyol', logo: '/assets/partners/trendyol.svg' },
-      { name: 'Google', logo: '/assets/partners/google.svg' },
-      { name: 'Kipaş', logo: '/assets/partners/kipas.svg' }
+      { name: 'Clemta', logo: '/assets/partners/clemta.png', h: 48 },
+      { name: 'Formic', logo: '/assets/partners/formic.png', h: 48 },
+      { name: 'Trendyol', logo: '/assets/partners/trendyol.png', h: 30 },
+      { name: 'Google', logo: '/assets/partners/google.png', h: 40 },
+      { name: 'Kipaş', logo: '/assets/partners/kipas.png', h: 58 }
     ];
     (function partnerRail() {
       const track = document.getElementById('logoTrack'); if (!track || !window.HERMES_PARTNERS.length) return;
@@ -423,7 +423,7 @@ let currentLang = 'en';
         const g = document.createElement('div'); g.className = 'logo-group'; if (hidden) g.setAttribute('aria-hidden', 'true');
         for (let r = 0; r < 2; r++) window.HERMES_PARTNERS.forEach(p => {
           const item = document.createElement('div'); item.className = 'logo-item';
-          const img = new Image(); img.alt = hidden ? '' : p.name; img.loading = 'lazy'; img.decoding = 'async'; img.src = p.logo;
+          const img = new Image(); img.alt = hidden ? '' : p.name; img.loading = 'lazy'; img.decoding = 'async'; if (p.h) img.style.height = p.h + 'px'; img.src = p.logo;
           img.addEventListener('error', () => { const w = document.createElement('span'); w.className = 'wordmark'; w.textContent = p.name; img.replaceWith(w); });
           item.appendChild(img); g.appendChild(item);
         }); return g;
