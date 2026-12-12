@@ -569,9 +569,7 @@ figure.case-card{margin:0}.case-card blockquote{margin:0}
   .hero-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;font-size:.56rem}
   .hero-proof strong{display:block;margin:0 0 2px}
   .nav-jump.nav-services{display:none}
-  .hero-side{max-width:280px}
   .hero-side .hero-index{padding:14px 16px;font-size:.68rem}
-  .mascot-cta{max-width:220px!important}
 }
 @media (max-width:380px){
   .hero-seal{width:60px}
@@ -603,3 +601,10 @@ figure.case-card{margin:0}.case-card blockquote{margin:0}
 @keyframes voices{to{transform:translateX(-50%)}}
 @media (max-width:640px){.voices-track>.case-card{flex-basis:calc(100cqi - 16px)}}
 @media (prefers-reduced-motion:reduce){.voices-rail{overflow-x:auto}.voices-track{animation:none}.voices-track>[aria-hidden]{display:none}}
+
+/* Phones and tablets: no standalone artwork */
+@media (max-width:800px){
+  .mascot,.about .about-photo{display:none}
+  .hero-side{max-width:none;width:100%;justify-self:stretch;align-items:stretch}
+  .hero-side .hero-index{align-self:stretch;margin:0}
+}
