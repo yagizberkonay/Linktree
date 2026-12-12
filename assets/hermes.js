@@ -37,8 +37,6 @@ let currentLang = 'en';
     const bockFigures = [document.getElementById('bockFigureA'), document.getElementById('bockFigureB')];
     let activeBockFigure = 0;
     const bockHistory = [];
-    const bockThought = document.getElementById('bockThought');
-    let lastBockThought = '';
     const bockMoods = {
       idle: { file: 'bock-idle.webm' },
       angry: { file: 'bock-angry.webm' },
@@ -46,34 +44,10 @@ let currentLang = 'en';
       fly: { file: 'bock-flying.webm' },
       sleep: { file: 'bock-sleeping.webm' }
     };
-    const bockThoughtStopWords = new Set(['the', 'and', 'with', 'this', 'that', 'from', 'bir', 'ile', 'için', 'olan', 'çok', 'daha', 'gibi', 'bazen', 'şunu', 'bunu', 'not']);
-    function thoughtTokens(text) { return (text || '').toLocaleLowerCase('tr-TR').match(/[a-zçğıöşü]{4,}/g)?.filter(token => !bockThoughtStopWords.has(token)) || []; }
-    function setBockThought(mood = 'idle', context = '') {
-      const languageThoughts = window.BOCK_THOUGHTS?.[currentLang] || window.BOCK_THOUGHTS?.en || [];
-      if (!languageThoughts.length) return;
-      const contextTokens = new Set(thoughtTokens(context));
-      const moodTokens = {
-        angry: currentLang === 'tr' ? ['hata', 'problem', 'güvenlik', 'karmaşıklık', 'borç'] : ['error', 'problem', 'security', 'complexity'],
-        happy: currentLang === 'tr' ? ['şaka', 'ayrıntı', 'fikir', 'kullanıcı'] : ['detail', 'idea', 'user'],
-        fly: currentLang === 'tr' ? ['belirsizlik', 'karmaşa', 'soru', 'otomasyon'] : ['uncertainty', 'question', 'automation'],
-        sleep: currentLang === 'tr' ? ['beklemek', 'sessiz', 'yorgun', 'sade'] : ['wait', 'quiet', 'tired', 'simple'],
-        idle: currentLang === 'tr' ? ['sistem', 'kod', 'ürün', 'mimari'] : ['system', 'code', 'product', 'architecture']
-      }[mood] || [];
-      const ranked = languageThoughts.map(text => {
-        const tokens = thoughtTokens(text);
-        const contextScore = tokens.reduce((score, token) => score + (contextTokens.has(token) ? 5 : 0), 0);
-        const moodScore = tokens.reduce((score, token) => score + (moodTokens.includes(token) ? 2 : 0), 0);
-        return { text, score: contextScore + moodScore + Math.random() * 2 };
-      }).sort((a, b) => b.score - a.score);
-      const candidates = ranked.filter(item => item.text !== lastBockThought).slice(0, Math.min(24, ranked.length));
-      lastBockThought = (candidates[Math.floor(Math.random() * candidates.length)] || ranked[0]).text;
-      bockThought.textContent = lastBockThought;
-    }
     let bockAmbientIndex = 0;
     let bockAmbientTimer;
-    function setBockMood(mood, hold = false, context = '') {
+    function setBockMood(mood, hold = false) {
       const selected = bockMoods[mood] || bockMoods.idle;
-      setBockThought(mood, context);
       const currentFigure = bockFigures[activeBockFigure];
       const nextIndex = activeBockFigure === 0 ? 1 : 0;
       const nextFigure = bockFigures[nextIndex];
@@ -95,13 +69,14 @@ let currentLang = 'en';
       }
     }
     function setBockAmbient() {
+      clearTimeout(bockAmbientTimer);
+      if (!bockModal.classList.contains('is-open')) return;
       const ambient = ['idle', 'fly', 'sleep'];
       setBockMood(ambient[bockAmbientIndex % ambient.length]);
       bockAmbientIndex += 1;
       clearTimeout(bockAmbientTimer);
       bockAmbientTimer = setTimeout(setBockAmbient, 8000);
     }
-    setBockAmbient();
     function openBock() {
       bockModal.classList.add('is-open');
       bockModal.setAttribute('aria-hidden', 'false');
@@ -112,6 +87,8 @@ let currentLang = 'en';
     function closeBock() {
       bockModal.classList.remove('is-open');
       bockModal.setAttribute('aria-hidden', 'true');
+      clearTimeout(bockAmbientTimer);
+      bockFigures.forEach(figure => figure.pause());
       bockLaunch.focus();
     }
     bockLaunch.addEventListener('click', openBock);
@@ -124,7 +101,7 @@ let currentLang = 'en';
       bockSubmit.disabled = true;
       bockResponse.textContent = '';
       bockResponse.setAttribute('aria-busy', 'true');
-      setBockMood('fly', true, question);
+      setBockMood('fly', true);
       try {
         const response = await fetch('/api/the-bock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language: currentLang, history: bockHistory.slice(-8) }) });
         const data = await response.json();
@@ -132,7 +109,7 @@ let currentLang = 'en';
         bockResponse.textContent = data.answer;
         bockHistory.push({ role: 'user', content: question }, { role: 'assistant', content: data.answer });
         if (bockHistory.length > 8) bockHistory.splice(0, bockHistory.length - 8);
-        setBockMood(data.mood || 'idle', true, question);
+        setBockMood(data.mood || 'idle', true);
         trackEvent('bock_question'); showBockHandoff(question);
       } catch (error) {
         bockResponse.textContent = error.message === 'provider_auth'
@@ -182,8 +159,8 @@ let currentLang = 'en';
     document.querySelectorAll('[data-configurable-company]').forEach(link => link.addEventListener('click', event => event.preventDefault()));
     const legalContent = {
       privacy: {
-        en: ['Privacy Policy', '<p>This portal does not intentionally collect personal information. External links, such as WhatsApp, email, social networks, and Hermes products, are governed by the privacy policies of their respective services.</p><p>No cookies, advertising trackers, or analytics scripts are installed on this page. Optional event hooks remain inactive unless a privacy-first analytics provider is explicitly configured.</p>'],
-        tr: ['Gizlilik Politikası', '<p>Bu portal bilerek kişisel veri toplamaz. WhatsApp, e-posta, sosyal ağlar ve Hermes ürünleri gibi harici bağlantılar, ilgili servislerin kendi gizlilik politikalarına tabidir.</p><p>Bu sayfada çerez, reklam takip sistemi veya analiz scripti kullanılmamaktadır. İsteğe bağlı event hookları, privacy-first bir analiz sağlayıcısı açıkça yapılandırılmadıkça pasif kalır.</p>']
+        en: ['Privacy Policy', '<p>This portal does not intentionally collect personal information. External links, such as WhatsApp, email, social networks, and Hermes products, are governed by the privacy policies of their respective services.</p><p>This page uses Plausible, a cookie-free analytics service, to count visits and button clicks. No advertising trackers are used. Questions you type into The Bock are sent to third-party AI service providers to generate a reply, so please do not include sensitive information.</p>'],
+        tr: ['Gizlilik Politikası', '<p>Bu portal bilerek kişisel veri toplamaz. WhatsApp, e-posta, sosyal ağlar ve Hermes ürünleri gibi harici bağlantılar, ilgili servislerin kendi gizlilik politikalarına tabidir.</p><p>Bu sayfada ziyaretleri ve buton tıklamalarını saymak için çerez kullanmayan Plausible analiz servisi kullanılır. Reklam takip sistemi yoktur. The Bock’a yazdığınız sorular yanıt üretilmesi için üçüncü taraf yapay zekâ servislerine iletilir; lütfen hassas bilgi paylaşmayın.</p>']
       },
       terms: {
         en: ['Terms of Use', '<p>This portal is provided for informational and navigation purposes. Content may be updated as the Hermes Software Group ecosystem evolves.</p><p>By following an external link, you acknowledge that the destination is operated under its own terms and policies.</p>'],
@@ -256,7 +233,7 @@ let currentLang = 'en';
       const currentScrollY = window.scrollY;
       const scrollingDown = currentScrollY > lastScrollY + 6;
       const nearFooter = window.innerHeight + currentScrollY >= document.documentElement.scrollHeight - 180;
-      mobileCta.classList.toggle('is-hidden', scrollingDown || nearFooter);
+      mobileCta.classList.toggle('is-hidden', currentScrollY < 400 || scrollingDown || nearFooter);
       lastScrollY = Math.max(0, currentScrollY);
     }
     window.addEventListener('scroll', () => {
@@ -270,6 +247,7 @@ let currentLang = 'en';
     let pettingTimeout;
     function resetCat() {
       clearTimeout(pettingTimeout);
+      spinningCat.src = 'assets/blu-zushi-cat.gif';
       spinningCat.hidden = false;
       pettingCat.hidden = true;
       pettingCat.src = pettingCatSource;
@@ -442,12 +420,15 @@ let currentLang = 'en';
     function renderVoices() {
       const sec = document.getElementById('voices'), grid = document.getElementById('voicesGrid'); if (!sec || !grid) return;
       const items = window.HERMES_TESTIMONIALS || []; sec.hidden = !items.length;
-      grid.replaceChildren(...items.map(t => {
+      const card = (t, copy) => {
         const c = document.createElement('figure'); c.className = 'case-card';
         const q = document.createElement('blockquote'); q.className = 'case-result'; q.textContent = '“' + (t.quote[currentLang] || t.quote.en || '') + '”';
         const n = document.createElement('figcaption'); n.className = 'case-sector mono'; const loc = v => (v && typeof v === 'object') ? (v[currentLang] || v.en || '') : (v || '');
         n.textContent = [loc(t.name), loc(t.role)].filter(Boolean).join(' · ');
-        c.append(q, n); return c;
-      }));
+        c.append(q, n); if (copy) c.setAttribute('aria-hidden', 'true'); return c;
+      };
+      // Second copy makes the loop seamless.
+      grid.replaceChildren(...items.map(t => card(t, false)), ...items.map(t => card(t, true)));
+      grid.style.setProperty('--duration', items.length * 7 + 's');
     }
     renderVoices();
