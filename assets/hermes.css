@@ -263,7 +263,6 @@
       .nav-jump { font-size: .57rem; }
       .lang-toggle { min-width: 43px; padding: 8px 9px; box-shadow: 3px 3px 0 var(--carbon); }
       .hero { gap: 20px; padding: 34px 0 30px; }
-      .floating-sculptures { top: 30%; right: -18%; width: min(42vw, 190px); opacity: .12; animation-duration: 20s; }
       .eyebrow { max-width: 275px; margin-bottom: 14px; font-size: .6rem; line-height: 1.45; letter-spacing: .1em; }
       .eyebrow:before { width: 10px; height: 10px; flex: 0 0 auto; }
       h1 { max-width: 100%; font-size: clamp(3rem, 17vw, 5rem); line-height: .84; }
@@ -371,9 +370,6 @@
     .nav-jump:hover, .nav-jump:focus-visible { border-bottom-color: currentColor; }
     h1 { text-transform: none; }
     .hero-index { border: var(--line); background: var(--yellow); box-shadow: var(--shadow); padding: 20px; font-size: .76rem; transform: rotate(1.5deg); position: relative; z-index: 2; }
-    .floating-sculptures { position: absolute; z-index: 1; top: 2%; right: -9%; width: clamp(260px, 38vw, 500px); pointer-events: none; opacity: .25; filter: drop-shadow(14px 18px 12px rgba(26,26,26,.2)); animation: sculpture-float 16s ease-in-out infinite; }
-    .floating-sculptures img { display: block; width: 100%; height: auto; }
-    @keyframes sculpture-float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(3deg); } 50% { transform: translate3d(-8px, -12px, 0) rotate(1deg); } }
     .quick-intent { font-size: .68rem; justify-content: space-between; gap: 8px; }
     .quick-intent:after { content: '→'; font-size: 1rem; }
     .ticker { width: 100%; margin-left: 0; border: var(--line); box-shadow: 5px 5px 0 var(--teal); }
@@ -404,7 +400,7 @@
     .bock-panel { max-height: calc(100dvh - 32px); overflow: auto; }
     .reveal { opacity: 0; translate: 0 24px; }
     .reveal.is-in { opacity: 1; translate: 0 0; transition: opacity .45s ease, translate .45s ease, transform .15s linear, box-shadow .15s linear; }
-    @media (max-width: 800px) { .engagement-grid { grid-template-columns: 1fr; } .hero-index { transform: none; max-width: none; justify-self: stretch !important; } .floating-sculptures { top: 23%; right: -13%; width: min(42vw, 270px); opacity: .16; } }
+    @media (max-width: 800px) { .engagement-grid { grid-template-columns: 1fr; } .hero-index { transform: none; max-width: none; justify-self: stretch !important; } }
     @media (max-width: 520px) {
       .site-shell { overflow: clip; }
       .topbar { top: 0; }
