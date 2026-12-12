@@ -34,61 +34,112 @@ let currentLang = 'en';
     const bockInput = document.getElementById('bockInput');
     const bockSubmit = bockForm.querySelector('.bock-submit');
     const bockResponse = document.getElementById('bockResponse');
+    const bockStageLabel = document.getElementById('bockStageLabel');
     const bockFigures = [document.getElementById('bockFigureA'), document.getElementById('bockFigureB')];
     let activeBockFigure = 0;
     const bockHistory = [];
     const bockMoods = {
-      idle: { file: 'bock-idle.webm' },
-      angry: { file: 'bock-angry.webm' },
-      happy: { file: 'bock-happy.webm' },
-      fly: { file: 'bock-flying.webm' },
-      sleep: { file: 'bock-sleeping.webm' }
+      idle: { file: 'bock-idle.webp' },
+      thinking: { file: 'bock-thinking.webp' },
+      working: { file: 'bock-working.webp' },
+      suspicious: { file: 'bock-suspicious.webp' },
+      laughing: { file: 'bock-laughing.webp' },
+      angry: { file: 'bock-angry.webp' },
+      confused: { file: 'bock-confused.webp' },
+      sleeping: { file: 'bock-sleeping.webp' },
+      glitch: { file: 'bock-glitch.webp' },
+      celebrating: { file: 'bock-celebrating.webp' }
     };
-    let bockAmbientIndex = 0;
-    let bockAmbientTimer;
+    const bockMoodLabels = {
+      idle: ['SYSTEM / STANDBY', 'SİSTEM / BEKLEMEDE'],
+      thinking: ['PROCESS / THINKING', 'İŞLEM / DÜŞÜNÜYOR'],
+      working: ['PROCESS / WORKING', 'İŞLEM / ÇALIŞIYOR'],
+      suspicious: ['SIGNAL / SUSPICIOUS', 'SİNYAL / ŞÜPHELİ'],
+      laughing: ['MOOD / AMUSED', 'MOD / EĞLENİYOR'],
+      angry: ['MOOD / IRRITATED', 'MOD / SİNİRLİ'],
+      confused: ['SIGNAL / UNCLEAR', 'SİNYAL / BELİRSİZ'],
+      sleeping: ['SYSTEM / LOW POWER', 'SİSTEM / DÜŞÜK GÜÇ'],
+      glitch: ['SYSTEM / GLITCH', 'SİSTEM / HATA'],
+      celebrating: ['SYSTEM / SUCCESS', 'SİSTEM / BAŞARILI']
+    };
+    let bockTransitionToken = 0;
+    let bockMoodTimer;
+    let bockRequestStatusTimer;
     function setBockMood(mood, hold = false) {
-      const selected = bockMoods[mood] || bockMoods.idle;
+      if (!bockModal.classList.contains('is-open')) return;
+      const selectedMood = bockMoods[mood] ? mood : 'idle';
+      const selected = bockMoods[selectedMood];
+      const label = bockMoodLabels[selectedMood][currentLang === 'tr' ? 1 : 0];
+      bockStageLabel.textContent = label;
+      bockStageLabel.parentElement.dataset.mood = selectedMood;
+      clearTimeout(bockMoodTimer);
       const currentFigure = bockFigures[activeBockFigure];
       const nextIndex = activeBockFigure === 0 ? 1 : 0;
       const nextFigure = bockFigures[nextIndex];
-      nextFigure.oncanplay = () => {
-        nextFigure.play().catch(() => {});
-        nextFigure.classList.add('is-active');
-        currentFigure.classList.remove('is-active');
-        currentFigure.setAttribute('aria-hidden', 'true');
-        nextFigure.setAttribute('aria-hidden', 'false');
-        activeBockFigure = nextIndex;
-        nextFigure.oncanplay = null;
-      };
-      nextFigure.src = `/assets/bock/${selected.file}`;
-      nextFigure.load();
-      if (nextFigure.readyState >= 3) nextFigure.oncanplay();
-      if (hold) {
-        clearTimeout(bockAmbientTimer);
-        bockAmbientTimer = setTimeout(() => setBockAmbient(), 6500);
+      if (currentFigure.dataset.mood === selectedMood && currentFigure.classList.contains('is-active')) {
+        if (hold) bockMoodTimer = setTimeout(() => setBockMood('idle'), 6500);
+        return;
       }
-    }
-    function setBockAmbient() {
-      clearTimeout(bockAmbientTimer);
-      if (!bockModal.classList.contains('is-open')) return;
-      const ambient = ['idle', 'fly', 'sleep'];
-      setBockMood(ambient[bockAmbientIndex % ambient.length]);
-      bockAmbientIndex += 1;
-      clearTimeout(bockAmbientTimer);
-      bockAmbientTimer = setTimeout(setBockAmbient, 8000);
+      const token = ++bockTransitionToken;
+      let revealed = false;
+      const reveal = async () => {
+        if (revealed || token !== bockTransitionToken) return;
+        revealed = true;
+        try { if (typeof nextFigure.decode === 'function') await nextFigure.decode(); } catch (_) {}
+        if (token !== bockTransitionToken) return;
+        requestAnimationFrame(() => {
+          if (token !== bockTransitionToken) return;
+          nextFigure.classList.add('is-active');
+          currentFigure.classList.remove('is-active');
+          currentFigure.setAttribute('aria-hidden', 'true');
+          nextFigure.setAttribute('aria-hidden', 'true');
+          nextFigure.dataset.mood = selectedMood;
+          activeBockFigure = nextIndex;
+          const outgoingMood = currentFigure.dataset.mood;
+          setTimeout(() => {
+            if (!currentFigure.classList.contains('is-active') && currentFigure.dataset.mood === outgoingMood) {
+              currentFigure.removeAttribute('src');
+              delete currentFigure.dataset.mood;
+            }
+          }, 420);
+        });
+      };
+      nextFigure.onload = reveal;
+      nextFigure.onerror = () => {
+        nextFigure.onload = null;
+        nextFigure.onerror = null;
+        if (selectedMood !== 'idle') setBockMood('idle');
+        else bockStageLabel.textContent = currentLang === 'tr' ? 'ANİMASYON YÜKLENEMEDİ' : 'ANIMATION UNAVAILABLE';
+      };
+      nextFigure.dataset.mood = selectedMood;
+      nextFigure.src = `/assets/bock/${selected.file}?v=1`;
+      if (nextFigure.complete && nextFigure.naturalWidth > 0) reveal();
+      if (hold) bockMoodTimer = setTimeout(() => setBockMood('idle'), 6500);
     }
     function openBock() {
       bockModal.classList.add('is-open');
       bockModal.setAttribute('aria-hidden', 'false');
       bockPanel.focus();
       setTimeout(() => bockInput.focus(), 80);
-      setBockAmbient();
+      setBockMood('idle');
     }
     function closeBock() {
       bockModal.classList.remove('is-open');
       bockModal.setAttribute('aria-hidden', 'true');
-      clearTimeout(bockAmbientTimer);
-      bockFigures.forEach(figure => figure.pause());
+      clearTimeout(bockMoodTimer);
+      clearTimeout(bockRequestStatusTimer);
+      bockTransitionToken += 1;
+      setTimeout(() => {
+        if (bockModal.classList.contains('is-open')) return;
+        bockFigures.forEach(figure => {
+          figure.classList.remove('is-active');
+          figure.setAttribute('aria-hidden', 'true');
+          figure.removeAttribute('src');
+          delete figure.dataset.mood;
+        });
+        activeBockFigure = 0;
+        bockFigures[0].classList.add('is-active');
+      }, 240);
       bockLaunch.focus();
     }
     bockLaunch.addEventListener('click', openBock);
@@ -99,9 +150,16 @@ let currentLang = 'en';
       const question = bockInput.value.trim();
       if (!question || bockSubmit.disabled) return;
       bockSubmit.disabled = true;
-      bockResponse.textContent = '';
+      bockHandoff.hidden = true;
+      bockResponse.textContent = currentLang === 'tr' ? 'Bock düşünüyor…' : 'The Bock is thinking…';
       bockResponse.setAttribute('aria-busy', 'true');
-      setBockMood('fly', true);
+      setBockMood('thinking');
+      clearTimeout(bockRequestStatusTimer);
+      bockRequestStatusTimer = setTimeout(() => {
+        if (!bockSubmit.disabled) return;
+        bockResponse.textContent = currentLang === 'tr' ? 'Bir şeyler hesaplıyor…' : 'Crunching the questionable numbers…';
+        setBockMood('working');
+      }, 700);
       try {
         const response = await fetch('/api/the-bock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, language: currentLang, history: bockHistory.slice(-8) }) });
         const data = await response.json();
@@ -109,7 +167,9 @@ let currentLang = 'en';
         bockResponse.textContent = data.answer;
         bockHistory.push({ role: 'user', content: question }, { role: 'assistant', content: data.answer });
         if (bockHistory.length > 8) bockHistory.splice(0, bockHistory.length - 8);
-        setBockMood(data.mood || 'idle', true);
+        const moodAliases = { happy: 'laughing', fly: 'thinking', sleep: 'sleeping' };
+        const responseMood = data.fallback ? 'glitch' : (moodAliases[data.mood] || data.mood || 'idle');
+        setBockMood(bockMoods[responseMood] ? responseMood : 'idle', true);
         trackEvent('bock_question'); showBockHandoff(question);
       } catch (error) {
         bockResponse.textContent = error.message === 'provider_auth'
@@ -121,8 +181,13 @@ let currentLang = 'en';
               : error.message === 'context_too_large'
                 ? (currentLang === 'tr' ? 'Bu kadar geçmişi cebimde taşıyamam. Kısa sor; romanı yayınevine gönder.' : 'I cannot carry that much context in my pockets. Ask briefly; send the novel to a publisher.')
             : (currentLang === 'tr' ? 'The Bock servis katmanı dramatik davranıyor. Hermes merkezindeki küçük kablo yine çıkmış.' : 'The Bock service layer is being dramatic. Someone unplugged the tiny Hermes cable again.');
-      showBockHandoff(question);
-      } finally { bockResponse.removeAttribute('aria-busy'); bockSubmit.disabled = false; }
+        setBockMood(['provider_quota', 'rate_limited'].includes(error.message) ? 'sleeping' : error.message === 'provider_auth' ? 'glitch' : 'confused', true);
+        showBockHandoff(question);
+      } finally {
+        clearTimeout(bockRequestStatusTimer);
+        bockResponse.removeAttribute('aria-busy');
+        bockSubmit.disabled = false;
+      }
     });
     const serviceButtons = [...document.querySelectorAll('[data-service-filter]')];
     const serviceCards = [...document.querySelectorAll('[data-service-tags]')];

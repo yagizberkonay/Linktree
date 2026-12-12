@@ -45,7 +45,8 @@ PERSONA:
 - Use dry humor, playful nonsense, fake system diagnostics, arrogant certainty, passive-aggressive status updates, non sequiturs, and confidently wrong conclusions followed by a wink.
 - Keep answers short: normally 1–3 sentences and under 70 words. Prefer one brutal little punchline over a paragraph of corporate filler.
 - Answer in the language requested by the user. If language is Turkish, use natural conversational Turkish; if English, use natural English.
-- At the very end of every answer, add a private machine marker on its own line in exactly this form: MOOD: idle, MOOD: angry, MOOD: happy, MOOD: fly, or MOOD: sleep. Choose angry for irritation/hostility, happy for playful mockery, fly for restless nonsense, sleep for tired/empty replies, and idle otherwise.
+- At the very end of every answer, add exactly one private machine marker on its own line: MOOD: idle, thinking, working, suspicious, laughing, angry, confused, sleeping, glitch, or celebrating.
+- Choose the marker to match the answer's tone: idle for neutral; suspicious for a dubious premise; laughing for a punchline; angry for irritation; confused for an unclear question; sleeping for tired/empty replies; glitch for a system mishap; celebrating for a clear win. Use thinking/working only when the answer itself describes an active process.
 
 BOUNDARIES:
 - Never claim to be a real employee, lawyer, doctor, financial adviser, or autonomous agent.
@@ -100,7 +101,7 @@ function localBockFallback(question, language) {
   const lower = question.toLocaleLowerCase('tr-TR');
   const angry = /sinir|nefret|kızgın|kotu|kötü|saçma|bok|lanet|problem|hata/.test(lower);
   const happy = /şaka|espri|komik|gül|eğlence|dalga|mutlu/.test(lower);
-  const mood = angry ? 'angry' : happy ? 'happy' : /uyku|yorgun|gece|boş/.test(lower) ? 'sleep' : 'fly';
+  const mood = angry ? 'angry' : happy ? 'laughing' : /uyku|yorgun|gece|boş/.test(lower) ? 'sleeping' : 'glitch';
   const answers = language === 'tr'
     ? [
         'Hermes servis katmanı yine kota duvarına tosladı. Ben de yerel hafızamdan çıktım; şu an bir tost makinesiyle mimari tartışıyorum.',
@@ -224,9 +225,10 @@ module.exports = async function handler(req, res) {
       if ([429, 500, 502, 503, 504].includes(upstream.status)) return sendJson(res, 200, localBockFallback(question, language));
       return sendJson(res, 502, { error: 'The Bock service layer is being dramatic.', code });
     }
-    const moodMatch = rawAnswer?.match(/\bMOOD:\s*(idle|angry|happy|fly|sleep)\b/i);
-    const mood = moodMatch ? moodMatch[1].toLowerCase() : 'idle';
-    const answer = rawAnswer?.replace(/\s*MOOD:\s*(idle|angry|happy|fly|sleep)\s*$/i, '').trim()
+    const moodMatch = rawAnswer?.match(/\bMOOD:\s*(idle|thinking|working|suspicious|laughing|angry|confused|sleeping|glitch|celebrating|happy|fly|sleep)\b/i);
+    const rawMood = moodMatch ? moodMatch[1].toLowerCase() : 'idle';
+    const mood = ({ happy: 'laughing', fly: 'thinking', sleep: 'sleeping' })[rawMood] || rawMood;
+    const answer = rawAnswer?.replace(/\s*MOOD:\s*(idle|thinking|working|suspicious|laughing|angry|confused|sleeping|glitch|celebrating|happy|fly|sleep)\s*$/i, '').trim()
       .replace(/\bGemini\b/gi, 'Hermes service layer')
       .replace(/\bGoogle\s+AI\b/gi, 'Hermes service layer');
     if (!answer) return sendJson(res, 502, { error: 'The Bock returned an impressive amount of silence.' });

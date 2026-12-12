@@ -186,10 +186,15 @@
     .bock-header h2 { margin: 0; font-size: clamp(2.8rem, 10vw, 5rem); line-height: .8; letter-spacing: -.1em; }
     .bock-close { width: 36px; height: 36px; border: 2px solid var(--carbon); background: var(--paper); font-size: 1.1rem; font-weight: 800; }
     .bock-subtitle { max-width: 42ch; margin: 18px 0 0; font-size: .8rem; line-height: 1.5; font-weight: 700; }
-    .bock-stage { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 18px; margin-top: 20px; border: 2px solid var(--carbon); background: var(--paper); padding: 10px; }
-    .bock-figure-stack { position: relative; width: 132px; height: 132px; overflow: hidden; background: var(--paper); }
-    .bock-figure { position: absolute; inset: 0; width: 132px; height: 132px; object-fit: contain; background: var(--paper); image-rendering: auto; opacity: 0; transition: opacity .22s ease-in-out; }
+    .bock-stage { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 18px; min-height: 132px; margin-top: 18px; border: 2px solid var(--carbon); background: var(--paper); padding: 8px 14px; }
+    .bock-figure-stack { position: relative; width: 112px; height: 112px; overflow: hidden; background: transparent; }
+    .bock-figure { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; background: transparent; image-rendering: auto; opacity: 0; transition: opacity .3s cubic-bezier(.22,.68,0,1); will-change: opacity; }
     .bock-figure.is-active { opacity: 1; }
+    .bock-stage-label { color: #5f5b54; font: 500 .62rem 'DM Mono', monospace; letter-spacing: .12em; line-height: 1.5; }
+    .bock-stage-label::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: var(--teal); vertical-align: 1px; transition: background .25s ease; }
+    .bock-stage[data-mood="angry"] .bock-stage-label::before, .bock-stage[data-mood="glitch"] .bock-stage-label::before, .bock-stage[data-mood="suspicious"] .bock-stage-label::before { background: var(--coral); }
+    .bock-stage[data-mood="working"] .bock-stage-label::before { animation: bock-pulse .8s ease-in-out infinite alternate; }
+    @keyframes bock-pulse { to { opacity: .3; transform: scale(.72); } }
     .bock-form { margin-top: 12px; }
     .bock-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 20px; }
     .bock-input { min-width: 0; border: 2px solid var(--carbon); background: var(--paper); color: var(--carbon); padding: 12px; font: 500 .75rem 'DM Mono', monospace; }
@@ -282,8 +287,8 @@
       .hero-actions .button { width: 100%; min-height: 44px; padding: 10px 8px; font-size: .64rem; box-shadow: 3px 3px 0 var(--carbon); }
       .bock-form { grid-template-columns: 1fr; }
       .bock-submit { min-height: 44px; }
-      .bock-stage { grid-template-columns: 92px 1fr; gap: 12px; }
-      .bock-figure-stack, .bock-figure { width: 92px; height: 92px; }
+      .bock-stage { grid-template-columns: 82px 1fr; min-height: 98px; gap: 10px; padding: 6px 10px; }
+      .bock-figure-stack, .bock-figure { width: 82px; height: 82px; }
       .quick-intents { grid-template-columns: 1fr; max-width: none; }
       .quick-intent { min-height: 40px; padding: 8px 9px; font-size: .54rem; }
       .ticker-track { gap: 20px; padding: 11px 0; font-size: .6rem; }
@@ -600,7 +605,8 @@ figure.case-card{margin:0}.case-card blockquote{margin:0}
 .voices-rail:hover .voices-track,.voices-rail:active .voices-track{animation-play-state:paused}
 @keyframes voices{to{transform:translateX(-50%)}}
 @media (max-width:640px){.voices-track>.case-card{flex-basis:calc(100cqi - 16px)}}
-@media (prefers-reduced-motion:reduce){.voices-rail{overflow-x:auto}.voices-track{animation:none}.voices-track>[aria-hidden]{display:none}}
+    @media (prefers-reduced-motion:reduce){.voices-rail{overflow-x:auto}.voices-track{animation:none}.voices-track>[aria-hidden]{display:none}}
+    @media (prefers-reduced-motion:reduce){.bock-figure{transition:none}.bock-stage-label::before{animation:none}}
 
 /* Phones and tablets: no standalone artwork */
 @media (max-width:800px){

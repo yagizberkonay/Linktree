@@ -81,7 +81,7 @@
   <link rel="canonical" href="https://linkhub.hermessoftware.space">
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script defer src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
-  <link rel="stylesheet" href="/assets/hermes.css?v=22">
+  <link rel="stylesheet" href="/assets/hermes.css?v=23">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js-motion")</script>
 </head>
 <body>
@@ -286,7 +286,7 @@
     <section class="bock-panel" role="dialog" aria-modal="true" aria-labelledby="bockTitle" tabindex="-1">
       <div class="bock-header"><h2 id="bockTitle">THE<br>BOCK.</h2><button class="bock-close" id="bockClose" type="button" aria-label="Close dialog">×</button></div>
       <p class="bock-subtitle" data-i18n="bockSubtitle">A tiny, questionably qualified Hermes ecosystem intelligence unit.</p>
-      <div class="bock-stage"><div class="bock-figure-stack" aria-label="The Bock animation"><video class="bock-figure is-active" id="bockFigureA" loop muted playsinline aria-hidden="false"></video><video class="bock-figure" id="bockFigureB" autoplay loop muted playsinline aria-hidden="true"></video></div></div>
+      <div class="bock-stage"><div class="bock-figure-stack" aria-hidden="true"><img class="bock-figure is-active" id="bockFigureA" alt="" decoding="async"><img class="bock-figure" id="bockFigureB" alt="" decoding="async"></div><span class="bock-stage-label mono" id="bockStageLabel" role="status" aria-live="polite" aria-atomic="true">SYSTEM / STANDBY</span></div>
       <div class="bock-chips" id="bockChips" aria-label="Suggested questions"></div>
       <form class="bock-form" id="bockForm"><input class="bock-input" id="bockInput" name="question" maxlength="240" autocomplete="off" data-i18n-placeholder="bockPlaceholder" placeholder="Ask something mildly important…"><button class="bock-submit" type="submit" data-i18n="bockSubmit">SEND IT</button></form>
       <p class="bock-response" id="bockResponse" aria-live="polite" data-i18n="bockGreeting">The Bock is online. Ask a question. Regret is optional.</p>
@@ -295,6 +295,6 @@
     </section>
   </div>
 
-    <script src="/assets/hermes.js?v=17" defer></script>
+    <script src="/assets/hermes.js?v=18" defer></script>
 </body>
 </html>
