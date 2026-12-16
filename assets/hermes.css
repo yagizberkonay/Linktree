@@ -133,6 +133,8 @@
     }
     .ecosystem-card.construction { background: var(--yellow); }
     .ecosystem-card.legal { background: var(--teal); }
+    .ecosystem-card.vision { background: var(--coral); }
+    .ecosystem-card.vision .card-art { aspect-ratio: 2 / 1; }
     .ecosystem-card .section-label { margin-bottom: 18px; }
     .ecosystem-card h2 { margin: 0; font-size: clamp(2.6rem, 6vw, 6rem); line-height: .84; letter-spacing: -.09em; }
     .construction h2 { font-size: clamp(2.3rem, 5.2vw, 5.2rem); overflow-wrap: anywhere; }
